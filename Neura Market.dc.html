@@ -89,6 +89,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <div style="display:flex;flex-direction:column;gap:4px;border-right:1px solid rgba(0,36,74,.1);padding-right:24px">
           <button onClick="{{ mega.go }}" style="all:unset;cursor:pointer;font-size:22px;font-weight:800;letter-spacing:-.01em;margin-bottom:10px" style-hover="color:#1F6FD1">{{ mega.name }}</button>
           <sc-for list="{{ mega.subs }}" as="sb"><button onClick="{{ sb.go }}" style="all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:12px;font-size:16px;padding:8px 0;color:#00244A" style-hover="color:#1F6FD1">{{ sb.name }}<span style="font-size:13px;color:rgba(0,36,74,.55)">{{ sb.count }}</span></button></sc-for>
+          <sc-if value="{{ mega.hayMasSubs }}"><button onClick="{{ mega.verMasSubs }}" style="all:unset;cursor:pointer;margin-top:6px;font-size:14px;color:rgba(0,36,74,.7);display:flex;align-items:center;gap:6px" style-hover="color:#1F6FD1">{{ mega.masSubsTexto }}</button></sc-if>
           <button onClick="{{ mega.go }}" style="all:unset;cursor:pointer;margin-top:14px;font-size:15px;color:#1F6FD1;display:block">Ver todo {{ mega.name }} →</button>
         </div>
         <div style="min-width:0;display:flex;flex-direction:column;gap:16px">
@@ -1491,7 +1492,7 @@ class Component extends DCLogic {
       subs: c.subs.map(([sid, sn]) => ({ name: sn, go: go({ page: 'catalog', cat: c.id, sub: sid }) })),
     });
     const cats = D.categories;
-    const openMega = id => { clearTimeout(this.megaT); this.megaT = setTimeout(() => this.setState({ megaCat: id, moreOpen: false }), s.megaCat ? 0 : 120); };
+    const openMega = id => { clearTimeout(this.megaT); this.megaT = setTimeout(() => this.setState({ megaCat: id, moreOpen: false, megaAll: false }), s.megaCat ? 0 : 120); };
     const destacadas = cats.filter(c => c.home);
     const navCats = destacadas.map(c => { const hl = s.megaCat === c.id || (r.page === 'catalog' && r.cat === c.id); return { label: c.short || c.name, open: s.megaCat === c.id,
       go: () => { clearTimeout(this.megaT); this.setState({ megaCat: null }); this.go({ page: 'catalog', cat: c.id }); }, enter: () => openMega(c.id),
@@ -1502,12 +1503,16 @@ class Component extends DCLogic {
     const mega = mc ? {
       open: !mobile, name: mc.name, go: () => { this.setState({ megaCat: null }); this.go({ page: 'catalog', cat: mc.id }); },
       countText: mItems.length + ' productos',
-      subs: mc.subs.map(([sid, sn]) => ({ name: sn, count: mItems.filter(p => p.sub === sid).length, go: () => { this.setState({ megaCat: null }); this.go({ page: 'catalog', cat: mc.id, sub: sid }); } })),
+      subs: mc.subs.map(([sid, sn]) => ({ name: sn, count: mItems.filter(p => p.sub === sid).length, go: () => { this.setState({ megaCat: null }); this.go({ page: 'catalog', cat: mc.id, sub: sid }); } }))
+        .slice(0, s.megaAll ? 99 : 4),
+      hayMasSubs: mc.subs.length > 4,
+      masSubsTexto: s.megaAll ? 'Ver menos' : 'Ver las ' + mc.subs.length + ' subcategorías',
+      verMasSubs: () => this.setState(st => ({ megaAll: !st.megaAll })),
       items: mItems.slice().sort((a, b) => ((b.foto ? 1 : 0) - (a.foto ? 1 : 0)) || (D.featured.includes(b.id) - D.featured.includes(a.id)) || b.added.localeCompare(a.added)).slice(0, 4).map(p => { const [w, h] = fr[p.shape] || fr.square; return {
         id: p.id, brand: p.brand, name: p.name, priceText: D.fmt(p.price), sub: this.subName(D, p),
         frame: { position: 'absolute', left: '50%', top: '50%', width: w, height: h, transform: 'translate(-50%,-50%)' },
         go: () => { this.setState({ megaCat: null }); this.go({ page: 'product', id: p.id }); } }; }),
-    } : { open: false, subs: [], items: [] };
+    } : { open: false, subs: [], items: [], hayMasSubs: false };
 
     const cols = mobile ? (narrow ? '1fr' : 'repeat(2,minmax(0,1fr))') : 'repeat(4,minmax(0,1fr))';
     const gridProd = { display: 'grid', gridTemplateColumns: cols, columnGap: mobile ? 12 : 'clamp(20px,2.4cqw,40px)', rowGap: mobile ? 36 : 64 };
