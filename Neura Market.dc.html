@@ -860,6 +860,19 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Automático&quot;,&quot;Celular&quot;],&quot;default&quot;:&quot;Automático&quot;,&quot;tsType&quot;:&quot;'Automático'|'Celular'&quot;,&quot;section&quot;:&quot;Vista previa&quot;}}">
+  // Reparte una lista por rubro: primero el más nuevo de cada uno, después el siguiente, etc.
+  const porRubro = (lista) => {
+    const grupos = new Map();
+    lista.forEach(p => { if (!grupos.has(p.cat)) grupos.set(p.cat, []); grupos.get(p.cat).push(p); });
+    const colas = [...grupos.values()];
+    const salida = [];
+    while (salida.length < lista.length) {
+      let hubo = false;
+      for (const c of colas) { const x = c.shift(); if (x) { salida.push(x); hubo = true; } }
+      if (!hubo) break;
+    }
+    return salida;
+  };
   const PAGINA = 24;   // productos por tanda en el catálogo
 
 class Component extends DCLogic {
@@ -1117,7 +1130,10 @@ class Component extends DCLogic {
       Object.entries(f.attrs).every(([k, v]) => skip === 'a:' + k || !v.length || v.includes(p.attrs[k]));
     let results = scoped.filter(p => pass(p));
     const sort = this.state.sort;
-    if (!sort || sort === 'rel') results = results.slice().sort((a, b) => (b.foto ? 1 : 0) - (a.foto ? 1 : 0) || b.added.localeCompare(a.added));
+    if (!sort || sort === 'rel') {
+      const ordenado = results.slice().sort((a, b) => (b.foto ? 1 : 0) - (a.foto ? 1 : 0) || b.added.localeCompare(a.added));
+      results = porRubro(ordenado.filter(p => p.foto)).concat(porRubro(ordenado.filter(p => !p.foto)));
+    }
     if (sort === 'asc') results = results.slice().sort((a, b) => a.price - b.price);
     if (sort === 'desc') results = results.slice().sort((a, b) => b.price - a.price);
     if (sort === 'new') results = results.slice().sort((a, b) => b.added.localeCompare(a.added));
@@ -1639,10 +1655,10 @@ class Component extends DCLogic {
           photoBox: { position: 'relative', background: '#fff', aspectRatio: mobile ? '4/3' : 'auto', minHeight: mobile ? 0 : 420 },
           frame: { position: 'absolute', left: '50%', top: '50%', width: fr[0], height: fr[1], transform: 'translate(-50%,-50%)' } };
       })(),
-      newest: all.slice().sort((a, b) => (b.foto ? 1 : 0) - (a.foto ? 1 : 0) || b.added.localeCompare(a.added)).slice(0, 4).map(dec),
+      newest: porRubro(all.slice().sort((a, b) => (b.foto ? 1 : 0) - (a.foto ? 1 : 0) || b.added.localeCompare(a.added))).slice(0, 4).map(dec),
       nl: (() => {
         const per = mobile ? 2 : (s.w < 1000 ? 3 : 4);
-        const list = all.slice().sort((a, b) => (b.foto ? 1 : 0) - (a.foto ? 1 : 0) || b.added.localeCompare(a.added)).slice(0, per * Math.floor(8 / per));
+        const list = porRubro(all.slice().sort((a, b) => (b.foto ? 1 : 0) - (a.foto ? 1 : 0) || b.added.localeCompare(a.added))).slice(0, per * Math.floor(8 / per));
         const pages = Math.max(1, Math.ceil(list.length / per));
         const pg = (s.nlPage || 0) % pages;
         const setPg = n => { this.startNlTimer(); this.setState({ nlFade: true }); clearTimeout(this.nlT); this.nlT = setTimeout(() => this.setState(st => ({ nlPage: ((n % pages) + pages) % pages, nlFade: false, nlCycle: (st.nlCycle || 0) + 1 })), 220); };
