@@ -1112,6 +1112,7 @@ class Component extends DCLogic {
       Object.entries(f.attrs).every(([k, v]) => skip === 'a:' + k || !v.length || v.includes(p.attrs[k]));
     let results = scoped.filter(p => pass(p));
     const sort = this.state.sort;
+    if (!sort || sort === 'rel') results = results.slice().sort((a, b) => (b.foto ? 1 : 0) - (a.foto ? 1 : 0) || b.added.localeCompare(a.added));
     if (sort === 'asc') results = results.slice().sort((a, b) => a.price - b.price);
     if (sort === 'desc') results = results.slice().sort((a, b) => b.price - a.price);
     if (sort === 'new') results = results.slice().sort((a, b) => b.added.localeCompare(a.added));
@@ -1480,7 +1481,7 @@ class Component extends DCLogic {
       open: !mobile, name: mc.name, go: () => { this.setState({ megaCat: null }); this.go({ page: 'catalog', cat: mc.id }); },
       countText: mItems.length + ' productos',
       subs: mc.subs.map(([sid, sn]) => ({ name: sn, count: mItems.filter(p => p.sub === sid).length, go: () => { this.setState({ megaCat: null }); this.go({ page: 'catalog', cat: mc.id, sub: sid }); } })),
-      items: mItems.slice().sort((a, b) => (D.featured.includes(b.id) - D.featured.includes(a.id)) || b.added.localeCompare(a.added)).slice(0, 4).map(p => { const [w, h] = fr[p.shape] || fr.square; return {
+      items: mItems.slice().sort((a, b) => ((b.foto ? 1 : 0) - (a.foto ? 1 : 0)) || (D.featured.includes(b.id) - D.featured.includes(a.id)) || b.added.localeCompare(a.added)).slice(0, 4).map(p => { const [w, h] = fr[p.shape] || fr.square; return {
         id: p.id, brand: p.brand, name: p.name, priceText: D.fmt(p.price), sub: this.subName(D, p),
         frame: { position: 'absolute', left: '50%', top: '50%', width: w, height: h, transform: 'translate(-50%,-50%)' },
         go: () => { this.setState({ megaCat: null }); this.go({ page: 'product', id: p.id }); } }; }),
@@ -1575,7 +1576,7 @@ class Component extends DCLogic {
       featured: D.featured.map(id => all.find(p => p.id === id)).filter(Boolean).slice(0, 8).map(dec),
       ...(() => {
         const sc = s.selCat || 'all';
-        const pool = sc === 'all' ? D.featured.map(id => all.find(p => p.id === id)).filter(Boolean) : all.filter(p => p.cat === sc).sort((a, b) => (D.featured.includes(b.id) - D.featured.includes(a.id)) || (b.stock > 0) - (a.stock > 0) || b.added.localeCompare(a.added));
+        const pool = sc === 'all' ? D.featured.map(id => all.find(p => p.id === id)).filter(Boolean) : all.filter(p => p.cat === sc).sort((a, b) => ((b.foto ? 1 : 0) - (a.foto ? 1 : 0)) || (D.featured.includes(b.id) - D.featured.includes(a.id)) || (b.stock > 0) - (a.stock > 0) || b.added.localeCompare(a.added));
         const tabs = [{ id: 'all', label: 'Todos', count: '' }, ...cats.filter(c => all.some(p => p.cat === c.id)).map(c => ({ id: c.id, label: c.id === 'televisores' ? 'Tecnología' : (c.short || c.name), count: String(all.filter(p => p.cat === c.id).length) }))];
         const pick = id => () => { if (id === sc || this.selBusy) return; this.selBusy = true; this.setState({ selFade: true }); setTimeout(() => { this.setState({ selCat: id, selFade: false }); this.selBusy = false; }, 180); };
         return {
@@ -1630,10 +1631,10 @@ class Component extends DCLogic {
           photoBox: { position: 'relative', background: '#fff', aspectRatio: mobile ? '4/3' : 'auto', minHeight: mobile ? 0 : 420 },
           frame: { position: 'absolute', left: '50%', top: '50%', width: fr[0], height: fr[1], transform: 'translate(-50%,-50%)' } };
       })(),
-      newest: all.slice().sort((a, b) => b.added.localeCompare(a.added)).slice(0, 4).map(dec),
+      newest: all.slice().sort((a, b) => (b.foto ? 1 : 0) - (a.foto ? 1 : 0) || b.added.localeCompare(a.added)).slice(0, 4).map(dec),
       nl: (() => {
         const per = mobile ? 2 : (s.w < 1000 ? 3 : 4);
-        const list = all.slice().sort((a, b) => b.added.localeCompare(a.added)).slice(0, per * Math.floor(8 / per));
+        const list = all.slice().sort((a, b) => (b.foto ? 1 : 0) - (a.foto ? 1 : 0) || b.added.localeCompare(a.added)).slice(0, per * Math.floor(8 / per));
         const pages = Math.max(1, Math.ceil(list.length / per));
         const pg = (s.nlPage || 0) % pages;
         const setPg = n => { this.startNlTimer(); this.setState({ nlFade: true }); clearTimeout(this.nlT); this.nlT = setTimeout(() => this.setState(st => ({ nlPage: ((n % pages) + pages) % pages, nlFade: false, nlCycle: (st.nlCycle || 0) + 1 })), 220); };
