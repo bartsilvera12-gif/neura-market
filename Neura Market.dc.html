@@ -38,9 +38,9 @@ article button{overflow-wrap:anywhere!important;word-break:break-word}
 /* La bola cuelga del cable: al pasar el cursor se columpia desde el enganche. */
 .nm-bola{transform-origin:50% 0}
 .nm-bola:hover,.nm-bola:focus-visible{animation:nmColumpio 1.7s ease-in-out}
-@keyframes nmNievaA{0%{top:-7%;transform:translateX(0);opacity:0}10%{opacity:.9}90%{opacity:.75}100%{top:107%;transform:translateX(24px);opacity:0}}
-@keyframes nmNievaB{0%{top:-7%;transform:translateX(0);opacity:0}12%{opacity:.75}90%{opacity:.6}100%{top:107%;transform:translateX(-30px);opacity:0}}
-@keyframes nmNievaC{0%{top:-7%;transform:translateX(0);opacity:0}8%{opacity:1}90%{opacity:.8}100%{top:107%;transform:translateX(12px);opacity:0}}
+@keyframes nmNievaA{0%{transform:translate3d(0,0,0);opacity:0}10%{opacity:.9}88%{opacity:.7}100%{transform:translate3d(24px,840px,0);opacity:0}}
+@keyframes nmNievaB{0%{transform:translate3d(0,0,0);opacity:0}12%{opacity:.75}88%{opacity:.55}100%{transform:translate3d(-30px,840px,0);opacity:0}}
+@keyframes nmNievaC{0%{transform:translate3d(0,0,0);opacity:0}8%{opacity:1}88%{opacity:.75}100%{transform:translate3d(12px,840px,0);opacity:0}}
 @keyframes nmColumpio{0%{transform:rotate(0)}16%{transform:rotate(5.5deg)}38%{transform:rotate(-4deg)}58%{transform:rotate(2.6deg)}78%{transform:rotate(-1.4deg)}100%{transform:rotate(0)}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
@@ -53,7 +53,7 @@ article button{overflow-wrap:anywhere!important;word-break:break-word}
 <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}">
 <header style="{{ cabStyle }}">
   <div style="{{ barraStyle }}">
-    <sc-if value="{{ navidad }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{ pesebre.caja }}"><img src="assets/pesebre.png" alt="" style="{{ pesebre.img }}"><span style="{{ pesebre.brillo }}"></span></span></sc-if>
+    <sc-if value="{{ navidad }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{ pesebre.caja }}"><img src="assets/pesebre-v2.png" alt="" style="{{ pesebre.img }}"><span style="{{ pesebre.brillo }}"></span></span></sc-if>
     <span style="display:flex;align-items:center">
       <sc-if value="{{ navidad }}" hint-placeholder-val="{{ false }}">
         <span style="{{ rotulo.caja }}">
@@ -149,7 +149,7 @@ article button{overflow-wrap:anywhere!important;word-break:break-word}
 
 <sc-if value="{{ mobile }}" hint-placeholder-val="{{ false }}">
 <header style="{{ cabMovilStyle }}">
-  <div style="{{ barraStyle }}"><sc-if value="{{ navidad }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{ pesebre.caja }}"><img src="assets/pesebre.png" alt="" style="{{ pesebre.img }}"><span style="{{ pesebre.brillo }}"></span></span></sc-if></div>
+  <div style="{{ barraStyle }}"><sc-if value="{{ navidad }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{ pesebre.caja }}"><img src="assets/pesebre-v2.png" alt="" style="{{ pesebre.img }}"><span style="{{ pesebre.brillo }}"></span></span></sc-if></div>
   <div style="display:flex;align-items:center;justify-content:space-between;height:70px;padding:0 6px">
     <div style="display:flex;align-items:center;gap:2px">
       <button onClick="{{ openMenu }}" aria-label="Menú" style="all:unset;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" x2="20" y1="7" y2="7"></line><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="17" y2="17"></line></svg></button>
@@ -335,7 +335,7 @@ article button{overflow-wrap:anywhere!important;word-break:break-word}
   <section aria-labelledby="ed-h" style="padding:0 clamp(16px,3.6cqw,56px)">
     <div style="{{ editGrid }}">
       <div style="{{ edBloque }}">
-        <sc-if value="{{ navidad }}" hint-placeholder-val="{{ false }}"><img src="assets/navidad-arbol.png" alt="" aria-hidden="true" style="{{ edArbol }}"></sc-if>
+        <sc-if value="{{ navidad }}" hint-placeholder-val="{{ false }}"><img src="assets/navidad-arbol-v2.png" alt="" aria-hidden="true" style="{{ edArbol }}"></sc-if>
         <span style="position:relative;font-size:14px;letter-spacing:.14em;text-transform:uppercase">Equipá cada espacio</span>
         <div style="position:relative;display:flex;flex-direction:column;gap:28px;align-items:flex-start">
           <h2 id="ed-h" style="font-size:clamp(34px,4cqw,60px);font-weight:800;text-transform:uppercase;line-height:.95;letter-spacing:-.02em;margin:0">Tu espacio.<br><span style="font-weight:300">A tu manera.</span></h2>
@@ -1794,7 +1794,7 @@ class Component extends DCLogic {
       position: 'absolute', left: 0, right: 0, top: 0, height: ALTO, pointerEvents: 'none',
       backgroundImage: farol(titila ? AZULON : CELESTE, titila ? CELESTE : AZULON, '#BBD4EE'),
       backgroundRepeat: 'repeat-x', backgroundSize: ANCHO + 'px ' + ALTO + 'px',
-      ...(titila ? { animation: 'nmTitila 2.4s steps(1, end) infinite' } : {}),
+      ...(titila ? { animation: 'nmTitila 2.4s steps(1, end) infinite', willChange: 'opacity' } : {}),
     });
     const luces = {
       cajaPie: { position: 'absolute', top: 0, left: 0, right: 0, height: 13, pointerEvents: 'none' },
@@ -1826,11 +1826,10 @@ class Component extends DCLogic {
       const a = r(1), b = r(2), c = r(3), d = r(4);
       const tam = 2 + Math.round(c * 3);
       return { style: {
-        position: 'absolute', left: (a * 100).toFixed(1) + '%', top: '-7%', width: tam, height: tam,
-        borderRadius: '50%', background: '#fff', opacity: 0, pointerEvents: 'none',
-        filter: c > 0.72 ? 'blur(.4px)' : 'none',
-        animation: 'nmNieva' + ['A', 'B', 'C'][k % 3] + ' ' + (9 + b * 11).toFixed(1) + 's linear '
-                 + '-' + (d * 20).toFixed(1) + 's infinite',
+        position: 'absolute', left: (a * 100).toFixed(1) + '%', top: -20, width: tam, height: tam,
+        borderRadius: '50%', background: '#fff', opacity: 0, pointerEvents: 'none', willChange: 'transform',
+        animation: 'nmNieva' + ['A', 'B', 'C'][k % 3] + ' ' + (11 + b * 12).toFixed(1) + 's linear '
+                 + '-' + (d * 22).toFixed(1) + 's infinite',
       } };
     });
     const estrella = n => { const v = Math.sin(n * 91.3 + 47.1) * 9173.21; return v - Math.floor(v); };
@@ -1909,8 +1908,8 @@ class Component extends DCLogic {
                  background: 'linear-gradient(180deg,' + NOCHE + ' 0%,' + NOCHE2 + ' 100%)', color: '#fff',
                  clipPath: 'url(#nmOla)' },
       estrellitas,
-      copos: nevar(11, 34),
-      coposPie: nevar(57, 26),
+      copos: nevar(11, 22),
+      coposPie: nevar(57, 16),
       cabecera: { position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center',
                   gap: 8, textAlign: 'center', marginBottom: 'clamp(16px,2cqw,26px)' },
       kicker: { display: 'inline-flex', alignItems: 'center', gap: 9, fontSize: 11.5, letterSpacing: '.22em',
