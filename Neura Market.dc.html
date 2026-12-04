@@ -189,7 +189,7 @@ article button{overflow-wrap:anywhere!important;word-break:break-word}
     <sc-if value="{{ desktop }}"><span style="font-size:14px;font-weight:300;color:rgba(255,255,255,.78);white-space:nowrap">{{ promo.sub }}</span></sc-if>
     <span style="flex:1"></span>
     <sc-if value="{{ promo.btnPlano }}" hint-placeholder-val="{{ false }}"><button onClick="{{ promo.go }}" style="{{ promo.cta }}" style-hover="background:#fff;color:#00244A;gap:14px">{{ promo.ctaTexto }}<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></sc-if>
-    <sc-if value="{{ promo.miniPlano }}" hint-placeholder-val="{{ false }}"><button onClick="{{ promo.go }}" aria-label="Ver ofertas" style="{{ promo.ctaMini }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></sc-if>
+    <sc-if value="{{ promo.miniPlano }}" hint-placeholder-val="{{ false }}"><button onClick="{{ promo.go }}" aria-label="{{ promo.ctaTexto }}" style="{{ promo.ctaMini }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></sc-if>
     <button onClick="{{ promo.close }}" aria-label="Cerrar el aviso de ofertas" style="{{ promo.closeBtn }}" style-hover="background:rgba(255,255,255,.16);color:#fff"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
   </div>
 </aside>
@@ -1614,8 +1614,8 @@ class Component extends DCLogic {
         sub: navidad ? 'Elegí por presupuesto y lo cerramos por WhatsApp' : 'Lo más buscado del catálogo',
         ctaTexto: navidad ? 'Ver regalos' : 'Ver ofertas',
         // En Navidad el aviso no lleva botón: el propio título es el enlace.
-        btnPlano: !mobile && !navidad,
-        miniPlano: mobile && !navidad,
+        btnPlano: !mobile,
+        miniPlano: mobile,
         row: { display: 'flex', alignItems: 'center', gap: mobile ? 10 : 'clamp(10px,1.6cqw,20px)',
                padding: mobile ? '10px 8px 10px 16px' : '13px clamp(16px,3.6cqw,56px)' },
         titleBtn: { all: 'unset', cursor: 'pointer', minWidth: 0, fontSize: mobile ? 14 : 'clamp(16px,1.5cqw,19px)', fontWeight: 600,
@@ -1628,7 +1628,21 @@ class Component extends DCLogic {
         closeBtn: { flex: 'none', width: mobile ? 34 : 36, height: mobile ? 34 : 36, border: 'none', borderRadius: 2, background: 'transparent',
                     color: 'rgba(255,255,255,.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
                     transition: 'background .25s ease,color .25s ease' },
-        go: () => { this.setState({ promoSeen: true }); this.go({ page: 'catalog', sort: 'asc' }); },
+        go: () => {
+          this.setState({ promoSeen: true });
+          if (!navidad) { this.go({ page: 'catalog', sort: 'asc' }); return; }
+          // En Navidad baja hasta las bolitas de la portada.
+          const bajar = () => {
+            const el = this.contentRef.current && this.contentRef.current.querySelector('#regalos-h');
+            if (!el) return;
+            const y = el.getBoundingClientRect().top + this.getScroll() - (mobile ? 120 : 96);
+            this.framed() && this.scrollRef.current
+              ? this.scrollRef.current.scrollTo({ top: y, behavior: 'smooth' })
+              : window.scrollTo({ top: y, behavior: 'smooth' });
+          };
+          if ((s.route.page || 'home') === 'home') bajar();
+          else { this.go({ page: 'home' }); setTimeout(bajar, 160); }
+        },
         close: () => this.setState({ promoOff: true }),
       },
       waFabHidden: !!s.atFooter,
