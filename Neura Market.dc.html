@@ -1469,7 +1469,8 @@ class Component extends DCLogic {
     });
     const cats = D.categories;
     const openMega = id => { clearTimeout(this.megaT); this.megaT = setTimeout(() => this.setState({ megaCat: id, moreOpen: false }), s.megaCat ? 0 : 120); };
-    const navCats = cats.map(c => { const hl = s.megaCat === c.id || (r.page === 'catalog' && r.cat === c.id); return { label: c.short || c.name, open: s.megaCat === c.id,
+    const destacadas = cats.filter(c => c.home);
+    const navCats = destacadas.map(c => { const hl = s.megaCat === c.id || (r.page === 'catalog' && r.cat === c.id); return { label: c.short || c.name, open: s.megaCat === c.id,
       go: () => { clearTimeout(this.megaT); this.setState({ megaCat: null }); this.go({ page: 'catalog', cat: c.id }); }, enter: () => openMega(c.id),
       style: { all: 'unset', cursor: 'pointer', display: 'flex', alignItems: 'center', fontSize: 15, whiteSpace: 'nowrap', color: hl ? '#1F6FD1' : '#00244A', transition: 'color .15s' } }; });
     const mc = cats.find(c => c.id === s.megaCat);
@@ -1563,7 +1564,7 @@ class Component extends DCLogic {
             nameStyle: { fontSize: mobile ? 16 : 'clamp(17px,1.5cqw,21px)', fontWeight: 600, lineHeight: 1.15, color: '#fff', textWrap: 'balance' },
             arrowStyle: { flex: 'none', width: mobile ? 32 : 38, height: mobile ? 32 : 38, borderRadius: '50%', border: '1.5px solid rgba(255,255,255,.7)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', background: on ? '#1F6FD1' : 'transparent', borderColor: on ? '#1F6FD1' : 'rgba(255,255,255,.7)', transform: on ? 'translateX(4px)' : 'none', transition: 'transform .3s cubic-bezier(.2,.7,.2,1), background .25s, border-color .25s' } };
         };
-        const list = cats.filter(c => counts(c.id) > 0).map(c => tile({ id: c.id, name: c.short || c.name, countText: counts(c.id) + ' productos', photo: (s.slotPhotos || {})['cat-' + c.id] || c.photo, pos: (s.slotPhotos || {})['cat-' + c.id] ? '50% 50%' : c.pos, route: () => this.go({ page: 'catalog', cat: c.id }) }));
+        const list = destacadas.filter(c => counts(c.id) > 0).map(c => tile({ id: c.id, name: c.short || c.name, countText: counts(c.id) + ' productos', photo: (s.slotPhotos || {})['cat-' + c.id] || c.photo, pos: (s.slotPhotos || {})['cat-' + c.id] ? '50% 50%' : c.pos, route: () => this.go({ page: 'catalog', cat: c.id }) }));
         const cols = 4;
         if (list.length % cols !== 0 || !mobile) list.push(tile({ id: '__all', name: 'Más categorías', countText: 'Ver todo el catálogo', photo: null, route: () => this.go({ page: 'catalog' }) }));
         return list;
