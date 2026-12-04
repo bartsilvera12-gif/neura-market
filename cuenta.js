@@ -138,6 +138,40 @@
     return true;
   }
 
+  // ---- panel administrativo ----
+  async function soyAdmin() {
+    if (!estado.cliente || !estado.sesion) return false;
+    const { data, error } = await estado.cliente
+      .from('nm_admins').select('id').eq('id', estado.sesion.id).maybeSingle();
+    if (error) return false;
+    return !!data;
+  }
+
+  async function pedidosTodos() {
+    if (!estado.cliente || !estado.sesion) return [];
+    const { data, error } = await estado.cliente
+      .from('nm_pedidos')
+      .select('id, codigo, estado, total, modo, ciudad, zona, dir, obs, pago, cliente, creado, nm_pedido_items(producto, nombre, marca, variante, precio, cantidad)')
+      .order('creado', { ascending: false });
+    if (error) throw new Error(error.message);
+    return data || [];
+  }
+
+  async function cambiarEstado(id, estadoNuevo) {
+    if (!estado.cliente) throw new Error('Sin conexión');
+    const { error } = await estado.cliente.from('nm_pedidos').update({ estado: estadoNuevo }).eq('id', id);
+    if (error) throw new Error(error.message);
+    return true;
+  }
+
+  async function clientesTodos() {
+    if (!estado.cliente || !estado.sesion) return [];
+    const { data, error } = await estado.cliente
+      .from('nm_perfiles').select('*').order('creado', { ascending: false });
+    if (error) throw new Error(error.message);
+    return data || [];
+  }
+
   function traducir(msg) {
     const m = String(msg || '').toLowerCase();
     if (m.includes('invalid login')) return 'El número o la contraseña no coinciden.';
@@ -151,6 +185,7 @@
     estado, aE164,
     suscribir(fn) { oyentes.add(fn); fn(estado); return () => oyentes.delete(fn); },
     registrar, entrar, salir, guardarPerfil, guardarPedido, traerPedidos, traerPerfil,
+    soyAdmin, pedidosTodos, cambiarEstado, clientesTodos,
   };
   arrancar();
 })();

@@ -87,6 +87,20 @@ funciona Supabase — y lo que protege los datos son las políticas RLS.
 
 Sin sesión la tienda sigue andando igual: los datos y los pedidos quedan en el navegador, como antes.
 
+### El panel
+
+`admin.html` pide número y contraseña, y solo deja pasar a las cuentas que estén en `nm_admins`
+(ver [`sql/02_admins.sql`](sql/02_admins.sql)). Con sesión de admin, Pedidos y Clientes salen de la
+base y el cambio de estado se guarda ahí. Productos, categorías, marcas y configuración siguen
+guardándose en el navegador.
+
+Para habilitar a alguien, después de que se registre en la tienda:
+
+```sql
+insert into public.nm_admins (id, nombre)
+select id, 'Nombre' from auth.users where phone = '595981123456';
+```
+
 ## Fotos
 
 Las de producto vienen del catálogo de Fastrax, convertidas a JPG de 600 px. Las de portada

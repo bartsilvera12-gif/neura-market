@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&amp;display=swap">
 <script src="./data.js"></script>
 <script src="./image-slot.js"></script>
+<script src="./cuenta.js"></script>
 <style>
 body{margin:0;background:#fff;font-family:'Outfit',sans-serif;color:#00244A;-webkit-font-smoothing:antialiased}
 a{color:#1F6FD1}a:hover{color:#00244A}
@@ -36,8 +37,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div style="max-width:440px;display:flex;flex-direction:column;align-items:flex-start;gap:22px">
       <img src="assets/logo-principal.png" alt="Neura market" style="width:200px;height:auto">
       <h1 style="margin:0;font-size:34px;font-weight:800;letter-spacing:-.01em">Panel administrativo</h1>
-      <p style="margin:0;font-size:16px;line-height:1.55;font-weight:300">Acceso restringido. En producción, este panel se protege con autenticación y permisos del lado del servidor. Este prototipo no contiene credenciales.</p>
-      <button onClick="{{ enterDemo }}" style="height:54px;padding:0 26px;background:#fff;color:#00244A;border:none;border-radius:2px;font-size:15px;font-weight:600;cursor:pointer" style-hover="background:#4DA3FF">Entrar en modo demostración</button>
+      <p style="margin:0;font-size:16px;line-height:1.55;font-weight:300">Entrá con tu número de WhatsApp y tu contraseña. Solo las cuentas habilitadas ven los pedidos.</p>
+      <form onSubmit="{{ ac.enviar }}" style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:360px">
+        <label style="display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:500">WhatsApp<input value="{{ ac.wa }}" onChange="{{ ac.onWa }}" inputMode="tel" placeholder="0981 123 456" style="height:48px;padding:0 14px;border:none;border-radius:2px;font-size:15px;color:#00244A"></label>
+        <label style="display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:500">Contraseña<input value="{{ ac.clave }}" onChange="{{ ac.onClave }}" type="password" style="height:48px;padding:0 14px;border:none;border-radius:2px;font-size:15px;color:#00244A"></label>
+        <sc-if value="{{ ac.hayMsg }}"><p role="alert" style="margin:0;font-size:14px;color:#FFB4AB">{{ ac.msg }}</p></sc-if>
+        <button type="submit" style="height:52px;padding:0 26px;background:#fff;color:#00244A;border:none;border-radius:2px;font-size:15px;font-weight:600;cursor:pointer" style-hover="background:#4DA3FF">{{ ac.accion }}</button>
+      </form>
+      <button onClick="{{ enterDemo }}" style="all:unset;cursor:pointer;font-size:14px;color:#4DA3FF" style-hover="color:#fff">Ver el panel en modo demostración</button>
       <a href="Neura Market.dc.html" style="color:#4DA3FF;font-size:15px">← Volver a la tienda</a>
     </div>
   </div>
@@ -61,7 +68,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   </aside>
 
   <main style="min-width:0;padding:clamp(16px,3vw,40px)">
-    <p role="note" style="margin:0 0 28px;padding:12px 16px;background:#EAF1FB;font-size:14px;line-height:1.5"><strong style="font-weight:600">Modo demostración · sin backend.</strong> Los cambios se guardan solo en este navegador y se reflejan en la tienda abierta en este mismo navegador. No se envían a ningún servidor.</p>
+    <p role="note" style="margin:0 0 28px;padding:12px 16px;background:#EAF1FB;font-size:14px;line-height:1.5">{{ aviso }}</p>
 
     <sc-if value="{{ is.dashboard }}" hint-placeholder-val="{{ true }}">
       <h1 style="margin:0 0 24px;font-size:32px;font-weight:700">Resumen</h1>
@@ -280,7 +287,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { authed: false, mod: 'dashboard', w: 1200, pq: '', pcat: '', ed: null, edErr: '', orders: [], cats: null, drafts: {}, newCat: '', cfg: null, feat: null, savedMsg: '', toast: '', tick: 0 };
+  state = { authed: false, mod: 'dashboard', w: 1200, pq: '', pcat: '', ed: null, edErr: '', orders: [], cats: null, drafts: {}, newCat: '', cfg: null, feat: null, savedMsg: '', toast: '', tick: 0,
+    ac: { wa: '', clave: '', msg: '', cargando: false }, admin: false, remotos: null };
   rootRef = React.createRef();
   componentDidMount() {
     let authed = false; try { authed = sessionStorage.getItem('nm.admin.demo') === '1'; } catch (e) {}
@@ -291,6 +299,7 @@ class Component extends DCLogic {
         feat: D.featured.slice() });
     };
     boot();
+    this.revisarSesion();
     this.measure = () => { const el = this.rootRef.current; if (el) this.setState({ w: el.offsetWidth }); };
     this.measure(); window.addEventListener('resize', this.measure);
   }
@@ -314,6 +323,21 @@ class Component extends DCLogic {
     } else this.setOverride(ed.id, data);
     this.setState({ ed: null, tick: this.state.tick + 1 }); this.toast('Producto guardado en este navegador (demo).');
   };
+  async revisarSesion() {
+    const C = window.NEURA_CUENTA;
+    if (!C || !C.estado.listo) return setTimeout(() => this.revisarSesion(), 300);
+    if (!C.estado.sesion) return;
+    const ok = await C.soyAdmin();
+    if (ok) { this.setState({ authed: true, admin: true }); this.traerPedidos(); }
+  }
+
+  async traerPedidos() {
+    const C = window.NEURA_CUENTA;
+    if (!C) return;
+    try { this.setState({ remotos: await C.pedidosTodos() }); }
+    catch (e) { this.toast('No pudimos traer los pedidos: ' + e.message); }
+  }
+
   renderVals() {
     const D = window.NEURA_DATA; const s = this.state;
     const mobile = s.w < 820;
@@ -322,7 +346,15 @@ class Component extends DCLogic {
     const cats = s.cats;
     const catName = id => (cats.find(c => c.id === id) || {}).name || id;
     const subName = (c, sid) => { const cc = cats.find(x => x.id === c); const sb = cc && cc.subs.find(x => x[0] === sid); return sb ? sb[1] : sid; };
-    const orders = s.orders;
+    // Con sesión de admin los pedidos salen de la base; si no, los de este navegador.
+    const orders = (s.admin && s.remotos)
+      ? s.remotos.map(o => ({
+          code: o.codigo, status: o.estado, total: o.total, date: o.creado,
+          customer: o.cliente || {}, modo: o.modo, ciudad: o.ciudad, zona: o.zona,
+          dir: o.dir, obs: o.obs, pago: o.pago, __id: o.id,
+          items: (o.nm_pedido_items || []).map(i => ({ id: i.producto, name: i.nombre, brand: i.marca, variant: i.variante, price: i.precio, qty: i.cantidad })),
+        }))
+      : s.orders;
     const is = {}; ['dashboard', 'products', 'categories', 'brands', 'orders', 'clients', 'settings'].forEach(k => is[k] = s.mod === k);
     const go = m => () => this.setState({ mod: m, ed: null });
     const modsDef = [['dashboard', 'Resumen'], ['products', 'Productos'], ['categories', 'Categorías'], ['brands', 'Marcas'], ['orders', 'Pedidos', orders.filter(o => o.status === 'Pendiente de confirmación').length], ['clients', 'Clientes'], ['settings', 'Configuración']];
@@ -349,8 +381,39 @@ class Component extends DCLogic {
     const slug = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     return {
       rootRef: this.rootRef, gate: !s.authed, app: s.authed, desktop: !mobile, is, mods,
+      ac: (() => {
+        const a = s.ac;
+        const set = patch => this.setState(st => ({ ac: { ...st.ac, ...patch } }));
+        return {
+          wa: a.wa, clave: a.clave, msg: a.msg, hayMsg: !!a.msg,
+          accion: a.cargando ? 'Un momento…' : 'Entrar',
+          onWa: e => set({ wa: e.target.value }), onClave: e => set({ clave: e.target.value }),
+          enviar: async e => {
+            e.preventDefault();
+            const C = window.NEURA_CUENTA;
+            if (!C) return set({ msg: 'No hay conexión con el servicio de cuentas.' });
+            set({ cargando: true, msg: '' });
+            try {
+              await C.entrar({ wa: a.wa, clave: a.clave });
+              const ok = await C.soyAdmin();
+              if (!ok) { await C.salir(); return set({ cargando: false, msg: 'Esa cuenta no está habilitada para el panel.' }); }
+              set({ cargando: false, clave: '', msg: '' });
+              this.setState({ authed: true, admin: true });
+              this.traerPedidos();
+            } catch (err) { set({ cargando: false, msg: err.message || 'No pudimos entrar.' }); }
+          },
+        };
+      })(),
+      aviso: s.admin
+        ? 'Pedidos y clientes salen de la base. Productos, categorías, marcas y configuración todavía se guardan en este navegador.'
+        : 'Modo demostración · sin backend. Los cambios se guardan solo en este navegador y se reflejan en la tienda abierta en este mismo navegador. No se envían a ningún servidor.',
+      salirPanel: async () => {
+        const C = window.NEURA_CUENTA; if (C) await C.salir();
+        try { sessionStorage.removeItem('nm.admin.demo'); } catch (e) {}
+        this.setState({ authed: false, admin: false, remotos: null });
+      },
       enterDemo: () => { try { sessionStorage.setItem('nm.admin.demo', '1'); } catch (e) {} this.setState({ authed: true }); },
-      logout: () => { try { sessionStorage.removeItem('nm.admin.demo'); } catch (e) {} this.setState({ authed: false }); },
+      logout: async () => { const C = window.NEURA_CUENTA; if (C && C.estado.sesion) await C.salir(); try { sessionStorage.removeItem('nm.admin.demo'); } catch (e) {} this.setState({ authed: false, admin: false, remotos: null }); },
       layout: mobile ? { display: 'flex', flexDirection: 'column' } : { display: 'grid', gridTemplateColumns: '240px minmax(0,1fr)', minHeight: '100vh' },
       sideStyle: mobile ? { background: '#00244A', color: '#fff', display: 'flex', flexDirection: 'column' } : { background: '#00244A', color: '#fff', display: 'flex', flexDirection: 'column', position: 'sticky', top: 0, height: '100vh' },
       navStyle: mobile ? { display: 'flex', overflowX: 'auto', padding: '0 6px' } : { display: 'flex', flexDirection: 'column', paddingTop: 8 },
@@ -420,7 +483,19 @@ class Component extends DCLogic {
       statuses: ['Pendiente de confirmación', 'Confirmado', 'En preparación', 'Entregado', 'Cancelado'],
       orderRows: orders.map((o, i) => ({ code: o.code, client: o.customer.nombre + ' ' + o.customer.apellido, wa: o.customer.wa, status: o.status, dateText: fmtDate(o.date), totalText: D.fmt(o.total),
         payText: o.pago === 'coordinar' ? 'A coordinar' : ((D.config.payments.find(p => p.id === o.pago) || {}).label || o.pago),
-        setStatus: e => { const list = orders.slice(); list[i] = { ...o, status: e.target.value }; saveOrders(list); this.toast('Estado actualizado (demo, este navegador).'); } })),
+        setStatus: async e => {
+          const nuevo = e.target.value;
+          if (o.__id && window.NEURA_CUENTA) {
+            try {
+              await window.NEURA_CUENTA.cambiarEstado(o.__id, nuevo);
+              this.setState(st => ({ remotos: (st.remotos || []).map(r => r.id === o.__id ? { ...r, estado: nuevo } : r) }));
+              this.toast('Estado actualizado.');
+            } catch (err) { this.toast('No pudimos cambiar el estado: ' + err.message); }
+          } else {
+            const list = orders.slice(); list[i] = { ...o, status: nuevo }; saveOrders(list);
+            this.toast('Estado actualizado (demo, este navegador).');
+          }
+        } })),
       clients: Object.values(clientsMap).map(c => ({ ...c, countText: c.n + (c.n === 1 ? ' pedido' : ' pedidos'), totalText: D.fmt(c.total) })),
       cfg, onCfg,
       payRows: cfg.payments.map((p, i) => ({ ...p, note: p.enabled ? 'Visible en el checkout' : (p.id === 'pasarela' ? 'Requiere integración con un proveedor autorizado' : 'Oculto en el checkout'), track: track(p.enabled), knob: knob(p.enabled),
