@@ -685,8 +685,8 @@ article button{overflow-wrap:anywhere!important;word-break:break-word}
           <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500">Apellido<input value="{{ cta.apellido }}" onChange="{{ cta.onApellido }}" style="height:48px;padding:0 14px;border:1.5px solid rgba(0,36,74,.2);border-radius:2px;font-size:15px;background:#fff"></label>
         </div>
       </sc-if>
-      <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500">WhatsApp<input value="{{ cta.wa }}" onChange="{{ cta.onWa }}" inputMode="tel" placeholder="0981 123 456" style="height:48px;padding:0 14px;border:1.5px solid rgba(0,36,74,.2);border-radius:2px;font-size:15px;background:#fff"></label>
-      <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500">Contraseña<input value="{{ cta.clave }}" onChange="{{ cta.onClave }}" type="password" autoComplete="current-password" placeholder="Al menos 6 caracteres" style="height:48px;padding:0 14px;border:1.5px solid rgba(0,36,74,.2);border-radius:2px;font-size:15px;background:#fff"></label>
+      <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500">WhatsApp<input value="{{ cta.wa }}" onChange="{{ cta.onWa }}" type="tel" name="whatsapp" inputMode="tel" autoComplete="tel-national" placeholder="0981 123 456" style="height:48px;padding:0 14px;border:1.5px solid rgba(0,36,74,.2);border-radius:2px;font-size:15px;background:#fff"></label>
+      <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500">Contraseña<input value="{{ cta.clave }}" onChange="{{ cta.onClave }}" type="password" name="password" autoComplete="{{ cta.autoClave }}" placeholder="Al menos 6 caracteres" style="height:48px;padding:0 14px;border:1.5px solid rgba(0,36,74,.2);border-radius:2px;font-size:15px;background:#fff"></label>
       <sc-if value="{{ cta.hayMsg }}"><p role="alert" style="margin:0;font-size:14px;color:#B3261E">{{ cta.msg }}</p></sc-if>
       <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
         <button type="submit" style="height:50px;padding:0 26px;background:#1F6FD1;color:#fff;border:none;border-radius:2px;font-size:15px;font-weight:600;cursor:pointer" style-hover="background:#00244A">{{ cta.accion }}</button>
@@ -1471,6 +1471,7 @@ class Component extends DCLogic {
     v.cta = {
       hay: !!C, listo: !!cu.listo, dentro: !!cu.sesion, anon: !!cu.listo && !cu.sesion,
       caida: !!cu.error, modo: au.modo, entrando: au.modo === 'entrar', registrando: au.modo === 'registrar',
+      autoClave: au.modo === 'registrar' ? 'new-password' : 'current-password',
       titulo: au.modo === 'entrar' ? 'Iniciá sesión' : 'Creá tu cuenta',
       accion: au.cargando ? 'Un momento…' : (au.modo === 'entrar' ? 'Entrar' : 'Crear cuenta'),
       otroTexto: au.modo === 'entrar' ? '¿No tenés cuenta? Creala' : 'Ya tengo cuenta',
