@@ -361,6 +361,7 @@ class Component extends DCLogic {
     const mods = modsDef.map(([id, label, badge]) => ({ label, badge: badge || '', on: s.mod === id, go: go(id),
       style: { all: 'unset', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, padding: mobile ? '10px 14px' : '12px 20px', fontSize: 15, whiteSpace: 'nowrap', color: '#fff', background: s.mod === id ? 'rgba(77,163,255,.18)' : 'transparent', boxShadow: s.mod === id ? (mobile ? 'inset 0 -2px 0 #4DA3FF' : 'inset 3px 0 0 #4DA3FF') : 'none' } }));
     const stockStyle = n => ({ fontWeight: 600, color: n === 0 ? 'rgba(0,36,74,.55)' : n <= 3 ? '#1F6FD1' : '#00244A' });
+    const nombreDe = c => [c && c.nombre, c && c.apellido].filter(Boolean).join(' ').trim() || 'Cliente';
     const fmtDate = d => new Date(d).toLocaleDateString('es-PY', { day: '2-digit', month: 'short', year: 'numeric' });
     const active = all.filter(p => p.active !== false);
     const pending = orders.filter(o => o.status !== 'Cancelado');
@@ -374,7 +375,7 @@ class Component extends DCLogic {
     const knob = on => ({ position: 'absolute', top: 3, left: on ? 21 : 3, width: 16, height: 16, borderRadius: '50%', background: '#fff', transition: 'left .2s' });
     const saveOrders = list => { D.ls.set('orders', list); this.setState({ orders: list }); };
     const clientsMap = {};
-    orders.forEach(o => { const k = o.customer.wa; const c = clientsMap[k] || (clientsMap[k] = { name: o.customer.nombre + ' ' + o.customer.apellido, wa: o.customer.wa, city: o.ciudad || (o.modo === 'retiro' ? 'Retiro' : '—'), n: 0, total: 0 }); c.n++; c.total += o.total; });
+    orders.forEach(o => { const k = o.customer.wa; const c = clientsMap[k] || (clientsMap[k] = { name: nombreDe(o.customer), wa: o.customer.wa, city: o.ciudad || (o.modo === 'retiro' ? 'Retiro' : '—'), n: 0, total: 0 }); c.n++; c.total += o.total; });
     const cfg = s.cfg;
     const onCfg = {}; ['whatsapp', 'legal', 'delivery', 'pickup'].forEach(k => onCfg[k] = e => { const v = e.target.value; this.setState(st => ({ cfg: { ...st.cfg, [k]: v }, savedMsg: '' })); });
     const setCats = fn => this.setState(st => ({ cats: fn(JSON.parse(JSON.stringify(st.cats))) }));
@@ -425,7 +426,7 @@ class Component extends DCLogic {
       ],
       lowStock: active.filter(p => p.stock <= 3).sort((a, b) => a.stock - b.stock).map(p => ({ name: p.name, stockText: p.stock <= 0 ? 'Sin stock' : p.stock + ' u.', stockStyle: stockStyle(p.stock), edit: () => { this.setState({ mod: 'products' }); this.openEdit(p); } })),
       noLow: !active.some(p => p.stock <= 3),
-      recentOrders: orders.slice(0, 5).map(o => ({ code: o.code, totalText: D.fmt(o.total), client: o.customer.nombre + ' ' + o.customer.apellido, dateText: fmtDate(o.date), status: o.status })),
+      recentOrders: orders.slice(0, 5).map(o => ({ code: o.code, totalText: D.fmt(o.total), client: nombreDe(o.customer), dateText: fmtDate(o.date), status: o.status })),
       noOrders: !orders.length, goProducts: go('products'), goOrders: go('orders'),
       prodCount: rows.length, pq: s.pq, pcat: s.pcat, onPq: e => this.setState({ pq: e.target.value }), onPcat: e => this.setState({ pcat: e.target.value }),
       catOpts: cats.map(c => ({ id: c.id, name: c.name })),
@@ -481,7 +482,7 @@ class Component extends DCLogic {
       })(),
       orderCount: orders.length,
       statuses: ['Pendiente de confirmación', 'Confirmado', 'En preparación', 'Entregado', 'Cancelado'],
-      orderRows: orders.map((o, i) => ({ code: o.code, client: o.customer.nombre + ' ' + o.customer.apellido, wa: o.customer.wa, status: o.status, dateText: fmtDate(o.date), totalText: D.fmt(o.total),
+      orderRows: orders.map((o, i) => ({ code: o.code, client: nombreDe(o.customer), wa: o.customer.wa, status: o.status, dateText: fmtDate(o.date), totalText: D.fmt(o.total),
         payText: o.pago === 'coordinar' ? 'A coordinar' : ((D.config.payments.find(p => p.id === o.pago) || {}).label || o.pago),
         setStatus: async e => {
           const nuevo = e.target.value;
