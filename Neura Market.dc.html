@@ -39,7 +39,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}">
 <header style="position:sticky;top:-36px;z-index:40;background:#fff">
   <div style="height:36px;background:#00244A;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 clamp(16px,3.6cqw,56px);font-size:13px">
-    <span style="display:flex;gap:10px;align-items:center;white-space:nowrap;overflow:hidden"><span style="color:#4DA3FF;font-weight:500">Prototipo</span><span>Productos, marcas y precios demostrativos</span></span>
+    <span style="display:flex;gap:10px;align-items:center;white-space:nowrap;overflow:hidden"><span style="color:#4DA3FF;font-weight:500">Catálogo Fastrax</span><span>Precios orientativos · sujetos a confirmación de stock y cotización</span></span>
     <nav style="display:flex;gap:24px;white-space:nowrap">
       <button onClick="{{ nav.contact }}" style="all:unset;cursor:pointer" style-hover="color:#4DA3FF">Contacto</button>
       <button onClick="{{ nav.faq }}" style="all:unset;cursor:pointer" style-hover="color:#4DA3FF">Preguntas frecuentes</button>
@@ -51,7 +51,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div style="position:relative;flex:1;max-width:760px">
       <form onSubmit="{{ searchSubmit }}" role="search" style="display:flex;align-items:center;height:52px;border:1.5px solid rgba(0,36,74,.18);border-radius:2px;background:#fff;padding:0 5px 0 18px;gap:12px">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F6FD1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-        <input value="{{ q }}" onChange="{{ onQ }}" onKeyDown="{{ onSearchKey }}" onFocus="{{ onSearchFocus }}" onBlur="{{ onSearchBlur }}" placeholder="Buscá heladeras, lavarropas, televisores…" aria-label="Buscar productos" role="combobox" aria-expanded="{{ showSug }}" aria-autocomplete="list" style="flex:1;border:none;outline:none;font-size:16px;color:#00244A;background:transparent;min-width:0;height:100%">
+        <input value="{{ q }}" onChange="{{ onQ }}" onKeyDown="{{ onSearchKey }}" onFocus="{{ onSearchFocus }}" onBlur="{{ onSearchBlur }}" placeholder="Buscá notebooks, monitores, impresoras…" aria-label="Buscar productos" role="combobox" aria-expanded="{{ showSug }}" aria-autocomplete="list" style="flex:1;border:none;outline:none;font-size:16px;color:#00244A;background:transparent;min-width:0;height:100%">
         <button type="submit" style="height:40px;padding:0 20px;background:#1F6FD1;color:#fff;border:none;border-radius:2px;font-size:15px;font-weight:500;cursor:pointer" style-hover="background:#00244A">Buscar</button>
       </form>
       <sc-if value="{{ showSug }}" hint-placeholder-val="{{ false }}">
@@ -59,7 +59,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
           <sc-for list="{{ sugs }}" as="s" hint-placeholder-count="0">
             <sc-if value="{{ s.heading }}"><div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(0,36,74,.62);padding:10px 10px 6px">{{ s.heading }}</div></sc-if>
             <div role="option" aria-selected="{{ s.active }}" onMouseDown="{{ s.act }}" onMouseEnter="{{ s.hover }}" style="{{ s.rowStyle }}">
-              <sc-if value="{{ s.isProd }}"><div style="width:48px;height:48px;flex:none;background:#F1F5FB;border-radius:2px;padding:4px;pointer-events:none"><image-slot id="prod-{{ s.id }}-1" src="fotos/prod-{{ s.id }}-1.jpg" fit="cover" shape="rect" placeholder="Foto" style="width:100%;height:100%;display:block"></image-slot></div></sc-if>
+              <sc-if value="{{ s.isProd }}"><div style="width:48px;height:48px;flex:none;background:#fff;border:1px solid rgba(0,36,74,.08);border-radius:2px;padding:4px;pointer-events:none"><image-slot id="prod-{{ s.id }}-1" src="fotos/prod-{{ s.id }}-1.jpg" fit="cover" shape="rect" placeholder="Foto" style="width:100%;height:100%;display:block"></image-slot></div></sc-if>
               <sc-if value="{{ s.isCat }}"><div style="width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;color:#1F6FD1;background:#EAF1FB;border-radius:2px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></div></sc-if>
               <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ s.label }}</span><span style="font-size:13px;color:rgba(0,36,74,.65)">{{ s.meta }}</span></div>
               <sc-if value="{{ s.isProd }}"><span style="font-size:15px;font-weight:700;white-space:nowrap">{{ s.priceText }}</span></sc-if>
@@ -96,7 +96,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
           <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.6cqw,24px)">
             <sc-for list="{{ mega.items }}" as="p" hint-placeholder-count="4">
               <button onClick="{{ p.go }}" style="all:unset;cursor:pointer;display:flex;flex-direction:column;gap:10px;min-width:0">
-                <div style="aspect-ratio:1/1;background:#F1F5FB;border-radius:4px;position:relative;overflow:hidden"><div style="{{ p.frame }}"><image-slot id="prod-{{ p.id }}-1" src="fotos/prod-{{ p.id }}-1.jpg" fit="cover" shape="rect" placeholder="{{ p.sub }}" style="width:100%;height:100%;display:block"></image-slot></div></div>
+                <div style="aspect-ratio:1/1;background:#fff;border:1px solid rgba(0,36,74,.08);border-radius:4px;position:relative;overflow:hidden"><div style="{{ p.frame }}"><image-slot id="prod-{{ p.id }}-1" src="fotos/prod-{{ p.id }}-1.jpg" fit="cover" shape="rect" placeholder="{{ p.sub }}" style="width:100%;height:100%;display:block"></image-slot></div></div>
                 <span style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#1F6FD1">{{ p.brand }}</span>
                 <span style="font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ p.name }}</span>
                 <span style="font-size:17px;font-weight:700">{{ p.priceText }}</span>
@@ -123,7 +123,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 
 <sc-if value="{{ mobile }}" hint-placeholder-val="{{ false }}">
 <header style="position:sticky;top:-30px;z-index:40;background:#fff;border-bottom:1px solid rgba(0,36,74,.1)">
-  <div style="height:30px;background:#00244A;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px"><span style="color:#4DA3FF;font-weight:500">Prototipo</span>· datos demostrativos</div>
+  <div style="height:30px;background:#00244A;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px"><span style="color:#4DA3FF;font-weight:500">Catálogo Fastrax</span>· precios orientativos</div>
   <div style="display:flex;align-items:center;justify-content:space-between;height:70px;padding:0 6px">
     <div style="display:flex;align-items:center;gap:2px">
       <button onClick="{{ openMenu }}" aria-label="Menú" style="all:unset;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" x2="20" y1="7" y2="7"></line><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="17" y2="17"></line></svg></button>
@@ -144,7 +144,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <sc-for list="{{ sugs }}" as="s" hint-placeholder-count="0">
           <sc-if value="{{ s.heading }}"><div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(0,36,74,.62);padding:10px 8px 6px">{{ s.heading }}</div></sc-if>
           <div role="option" aria-selected="{{ s.active }}" onMouseDown="{{ s.act }}" style="{{ s.rowStyle }}">
-            <sc-if value="{{ s.isProd }}"><div style="width:44px;height:44px;flex:none;background:#F1F5FB;border-radius:2px;padding:4px;pointer-events:none"><image-slot id="prod-{{ s.id }}-1" src="fotos/prod-{{ s.id }}-1.jpg" fit="cover" shape="rect" placeholder="Foto" style="width:100%;height:100%;display:block"></image-slot></div></sc-if>
+            <sc-if value="{{ s.isProd }}"><div style="width:44px;height:44px;flex:none;background:#fff;border:1px solid rgba(0,36,74,.08);border-radius:2px;padding:4px;pointer-events:none"><image-slot id="prod-{{ s.id }}-1" src="fotos/prod-{{ s.id }}-1.jpg" fit="cover" shape="rect" placeholder="Foto" style="width:100%;height:100%;display:block"></image-slot></div></sc-if>
             <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ s.label }}</span><span style="font-size:13px;color:rgba(0,36,74,.65)">{{ s.metaMobile }}</span></div>
           </div>
         </sc-for>
@@ -159,8 +159,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <aside aria-label="Ofertas" style="background:linear-gradient(100deg,#00244A 0%,#1F6FD1 100%);color:#fff">
   <div style="{{ promo.row }}">
     <span style="flex:none;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;background:#4DA3FF;color:#00244A;padding:4px 9px;border-radius:2px">Ofertas</span>
-    <button onClick="{{ promo.go }}" style="{{ promo.titleBtn }}">Semana de climatización y lavado</button>
-    <sc-if value="{{ desktop }}"><span style="font-size:14px;font-weight:300;color:rgba(255,255,255,.78);white-space:nowrap">Hasta 25% menos · precios demostrativos</span></sc-if>
+    <button onClick="{{ promo.go }}" style="{{ promo.titleBtn }}">Semana de informática y gamer</button>
+    <sc-if value="{{ desktop }}"><span style="font-size:14px;font-weight:300;color:rgba(255,255,255,.78);white-space:nowrap">Lo más buscado del catálogo</span></sc-if>
     <span style="flex:1"></span>
     <sc-if value="{{ desktop }}"><button onClick="{{ promo.go }}" style="{{ promo.cta }}" style-hover="background:#fff;color:#1F6FD1;gap:14px">Ver ofertas<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></sc-if>
     <sc-if value="{{ mobile }}"><button onClick="{{ promo.go }}" aria-label="Ver ofertas" style="{{ promo.ctaMini }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></sc-if>
@@ -288,7 +288,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div style="{{ nl.grid }}">
       <sc-for list="{{ nl.items }}" as="p" hint-placeholder-count="4">
         <article style="display:flex;flex-direction:column;gap:14px;min-width:0">
-          <div style="position:relative;aspect-ratio:4/5;background:#F1F5FB;border-radius:4px;overflow:hidden">
+          <div style="position:relative;aspect-ratio:4/5;background:#fff;border:1px solid rgba(0,36,74,.08);border-radius:4px;overflow:hidden">
             <button onClick="{{ p.open }}" aria-label="Ver ficha de {{ p.name }}" style="all:unset;cursor:pointer;position:absolute;inset:0;display:block"><div style="{{ p.frame }}"><image-slot id="prod-{{ p.id }}-1" src="fotos/prod-{{ p.id }}-1.jpg" fit="cover" shape="rect" placeholder="Foto de producto" style="width:100%;height:100%;display:block"></image-slot></div></button>
             <span style="position:absolute;top:12px;left:12px;background:#00244A;color:#fff;font-size:12px;padding:5px 9px;border-radius:2px">Nuevo</span>
             <button onClick="{{ p.fav }}" aria-label="{{ p.favLabel }}" aria-pressed="{{ p.isFav }}" style="position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:none;background:#fff;color:#1F6FD1;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="{{ p.favFill }}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg></button>
@@ -356,6 +356,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
           <dc-import name="ProductCard" product="{{ item }}" is-fav="{{ item.isFav }}" touch="{{ mobile }}" on-open="{{ openProduct }}" on-add="{{ quickAdd }}" on-fav="{{ toggleFav }}" hint-size="100%,520px"></dc-import>
         </sc-for>
       </div>
+      <sc-if value="{{ cat.more }}">
+        <div style="display:flex;justify-content:center;margin-top:36px">
+          <button onClick="{{ cat.loadMore }}" style="height:50px;padding:0 28px;background:#fff;color:#00244A;border:1.5px solid #00244A;border-radius:2px;font-size:15px;font-weight:500;cursor:pointer;transition:background .25s,color .25s" style-hover="background:#00244A;color:#fff">{{ cat.moreText }}</button>
+        </div>
+      </sc-if>
     </div>
   </div>
 </section>
@@ -369,7 +374,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   </div>
   <div style="{{ pdpGrid }}">
     <div style="min-width:0">
-      <div style="position:relative;aspect-ratio:1/1;background:#F1F5FB;border-radius:4px;overflow:hidden">
+      <div style="position:relative;aspect-ratio:1/1;background:#fff;border:1px solid rgba(0,36,74,.08);border-radius:4px;overflow:hidden">
         <div style="{{ pdp.frame }}">
           <sc-for list="{{ pdp.photos }}" as="ph" hint-placeholder-count="1"><div style="{{ ph.style }}"><image-slot id="{{ ph.slot }}" src="fotos/{{ ph.slot }}.jpg" fit="cover" shape="rect" placeholder="{{ ph.ph }}" style="width:100%;height:100%;display:block"></image-slot></div></sc-for>
         </div>
@@ -397,7 +402,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;padding:22px 0;border-top:1px solid rgba(0,36,74,.12);border-bottom:1px solid rgba(0,36,74,.12)">
         <span style="font-size:clamp(34px,3.4cqw,46px);font-weight:800;letter-spacing:-.02em;line-height:1">{{ pdp.priceText }}</span>
-        <span style="font-size:13px;color:rgba(0,36,74,.6)">Precio demostrativo · reemplazar por el precio real del catálogo</span>
+        <span style="font-size:13px;color:rgba(0,36,74,.6)">Precio orientativo · se confirma al cerrar el pedido</span>
         <span style="display:flex;align-items:center;gap:8px;font-size:15px;margin-top:10px"><span style="{{ pdp.dotStyle }}"></span>{{ pdp.stockText }}</span>
       </div>
       <sc-if value="{{ pdp.hasVariants }}">
@@ -720,7 +725,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     </sc-if>
     <sc-for list="{{ lines }}" as="l" hint-placeholder-count="0">
       <div style="display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;padding:20px 0;border-bottom:1px solid rgba(0,36,74,.12)">
-        <div style="width:92px;height:92px;background:#F1F5FB;padding:8px;border-radius:2px"><image-slot id="prod-{{ l.id }}-1" src="fotos/prod-{{ l.id }}-1.jpg" fit="cover" shape="rect" placeholder="Foto" style="width:100%;height:100%;display:block"></image-slot></div>
+        <div style="width:92px;height:92px;background:#fff;border:1px solid rgba(0,36,74,.08);padding:8px;border-radius:2px"><image-slot id="prod-{{ l.id }}-1" src="fotos/prod-{{ l.id }}-1.jpg" fit="cover" shape="rect" placeholder="Foto" style="width:100%;height:100%;display:block"></image-slot></div>
         <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
           <span style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#1F6FD1">{{ l.brand }}</span>
           <button onClick="{{ l.open }}" style="all:unset;cursor:pointer;font-size:15px;line-height:1.3">{{ l.name }}</button>
@@ -851,8 +856,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Automático&quot;,&quot;Celular&quot;],&quot;default&quot;:&quot;Automático&quot;,&quot;tsType&quot;:&quot;'Automático'|'Celular'&quot;,&quot;section&quot;:&quot;Vista previa&quot;}}">
+  const PAGINA = 24;   // productos por tanda en el catálogo
+
 class Component extends DCLogic {
   state = {
+    shown: PAGINA,
     ready: !!window.NEURA_DATA, w: 1280, heroIn: false,
     route: { page: 'home' }, cart: [], favs: [], orders: [], lastOrder: null,
     q: '', sugOpen: false, sugIdx: -1,
@@ -1015,7 +1023,7 @@ class Component extends DCLogic {
       Object.assign(extra, { f: { brands: [], price: null, stock: false, attrs: {} }, sort: route.sort || 'rel' });
     }
     if (route.page !== 'catalog' || !route.q) extra.q = route.q || '';
-    this.setState({ route, menuOpen: false, moreOpen: false, sugOpen: false, sugIdx: -1, cartOpen: false, filtersOpen: false, lightbox: false, contactSent: false, ...extra },
+    this.setState({ route, shown: PAGINA, menuOpen: false, moreOpen: false, sugOpen: false, sugIdx: -1, cartOpen: false, filtersOpen: false, lightbox: false, contactSent: false, ...extra },
       () => this.setScroll(back ? this.catPos.y : 0));
     this.save('route', route);
   };
@@ -1107,7 +1115,7 @@ class Component extends DCLogic {
     if (sort === 'asc') results = results.slice().sort((a, b) => a.price - b.price);
     if (sort === 'desc') results = results.slice().sort((a, b) => b.price - a.price);
     if (sort === 'new') results = results.slice().sort((a, b) => b.added.localeCompare(a.added));
-    const setF = patch => this.setState(s => ({ f: { ...s.f, ...patch } }));
+    const setF = patch => this.setState(s => ({ f: { ...s.f, ...patch }, shown: PAGINA }));
     const ind = (on, radio) => ({ width: 20, height: 20, flex: 'none', borderRadius: radio ? '50%' : 3, border: '1.5px solid ' + (on ? '#1F6FD1' : 'rgba(0,36,74,.35)'), background: on ? '#1F6FD1' : '#fff', boxShadow: on && radio ? 'inset 0 0 0 4px #fff' : 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .15s' });
     const opt = (label, count, on, radio, act) => ({ label, count, on, check: on && !radio, ind: ind(on, radio), act, rowStyle: { all: 'unset', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, minHeight: 36, fontSize: 15, color: '#00244A', fontWeight: on ? 600 : 400 } });
     const groups = [];
@@ -1138,7 +1146,11 @@ class Component extends DCLogic {
     if (q) crumbs.push({ label: 'Búsqueda', link: false });
     crumbs.forEach((c, i) => { c.sep = i > 0; c.style = { all: 'unset', cursor: c.link ? 'pointer' : 'default', color: c.link ? '#1F6FD1' : '#00244A' }; });
     return {
-      results, groups, chips, hasChips: chips.length > 0, activeCount: chips.length, title, crumbs,
+      results: results.slice(0, this.state.shown || PAGINA),
+      more: results.length > (this.state.shown || PAGINA),
+      moreText: 'Ver más productos (' + (results.length - (this.state.shown || PAGINA)) + ' restantes)',
+      loadMore: () => this.setState(st => ({ shown: (st.shown || PAGINA) + PAGINA })),
+      groups, chips, hasChips: chips.length > 0, activeCount: chips.length, title, crumbs,
       countText: results.length === 1 ? '1 producto' : results.length + ' productos',
       empty: results.length === 0, emptyText: q && !scoped.length ? 'No encontramos productos para “' + q + '”.' : 'No hay productos con estos filtros.',
       clear: () => this.setState({ f: { brands: [], price: null, stock: false, attrs: {} } }),
@@ -1180,7 +1192,7 @@ class Component extends DCLogic {
       c.groups.forEach(g => g.options.forEach(o => { o.rowStyleLg = { ...o.rowStyle, minHeight: 48, width: '100%' }; }));
       v.cat = { ...c, results: c.results.map(dec) };
     } else v.cat = { groups: [], chips: [], crumbs: [], results: [] };
-    v.sort = s.sort; v.onSort = e => this.setState({ sort: e.target.value });
+    v.sort = s.sort; v.onSort = e => this.setState({ sort: e.target.value, shown: PAGINA });
     v.catLayout = mobile ? { display: 'block' } : { display: 'grid', gridTemplateColumns: '250px minmax(0,1fr)', gap: 'clamp(32px,4cqw,64px)', alignItems: 'start' };
     v.gridCat = { display: 'grid', gridTemplateColumns: mobile ? (s.w < 350 ? '1fr' : 'repeat(2,minmax(0,1fr))') : (s.w > 1500 ? 'repeat(4,minmax(0,1fr))' : 'repeat(3,minmax(0,1fr))'), columnGap: mobile ? 12 : 'clamp(20px,2.2cqw,36px)', rowGap: mobile ? 36 : 56 };
     v.openFilters = () => this.setState({ filtersOpen: true }); v.closeFilters = () => this.setState({ filtersOpen: false });
@@ -1200,7 +1212,7 @@ class Component extends DCLogic {
           slot: 'prod-' + p.id + '-' + (i + 1), ph: i === 0 ? 'Foto principal del modelo publicado' : 'Foto ' + (i + 1) + ' del mismo modelo', n: String(i + 1), label: 'Ver foto ' + (i + 1),
           select: () => this.setState({ gIdx: i }),
           style: { position: 'absolute', inset: 0, opacity: i === gi ? 1 : 0, transition: 'opacity .4s', pointerEvents: i === gi ? 'auto' : 'none' },
-          thumbStyle: { position: 'relative', width: 80, height: 80, flex: 'none', background: '#F1F5FB', border: 'none', borderRadius: 3, boxShadow: i === gi ? 'inset 0 0 0 2px #1F6FD1' : 'inset 0 0 0 1px rgba(0,36,74,.12)', cursor: 'pointer', padding: 0 },
+          thumbStyle: { position: 'relative', width: 80, height: 80, flex: 'none', background: '#fff', border: 'none', borderRadius: 3, boxShadow: i === gi ? 'inset 0 0 0 2px #1F6FD1' : 'inset 0 0 0 1px rgba(0,36,74,.12)', cursor: 'pointer', padding: 0 },
         }));
         const cat = D.categories.find(c => c.id === p.cat);
         const labels = Object.fromEntries([...(D.attrDefs[p.cat] || []), ['puertas', 'Puertas'], ['potencia', 'Potencia']]);
@@ -1230,7 +1242,7 @@ class Component extends DCLogic {
           add: () => { if (avail > 0) { this.addToCart(p.id, Math.min(s.qty, avail), s.variant); this.setState({ qty: 1 }); } },
           hasInCart: inCart > 0, inCartText: 'Tenés ' + inCart + ' en el carrito',
           whatsapp: () => D.config.whatsapp ? window.open('https://wa.me/' + D.config.whatsapp + '?text=' + encodeURIComponent('Hola Neura Market, quiero consultar por ' + p.name + ' (' + p.sku + ').'), '_blank') : this.toast({ title: 'Consulta por WhatsApp', text: 'Demo: el número comercial todavía no está configurado en el panel.' }),
-          desc: 'Descripción demostrativa de ' + p.name + '. Al cargar el catálogo real, este espacio muestra la descripción oficial del fabricante: usos, funciones y detalles del modelo publicado.',
+          desc: p.name + '. Código ' + p.sku + '. Las especificaciones completas del fabricante se cargan junto con la ficha del producto.',
           specs, hasWarranty: !!p.warranty,
           delivery: D.config.delivery || 'Envío a domicilio o retiro: costo, zonas y plazos se informan al confirmar el pedido. (A configurar en el panel.)',
           crumbs, related, hasRelated: related.length > 0,
@@ -1479,10 +1491,10 @@ class Component extends DCLogic {
     // hero
     const heroIn = s.heroIn, ez = 'cubic-bezier(.2,.7,.2,1)';
     const SCN = [
-      { id: 'cocina', label: 'Cocina', img: 'assets/hero-cocina.jpg', alt: 'Cocina contemporánea con heladera, cocina y microondas de acero', tag: 'Tecnología y electrodomésticos para cada espacio.', title: 'Todo para tu casa.', cta: 'Explorar productos', route: { page: 'catalog' }, side: 'right', pos: '30% 60%', posM: '18% 50%' },
-      { id: 'tv', label: 'Tecnología', img: 'assets/hero-tv.jpg', alt: 'Televisor en un living moderno', tag: 'Smart TV para tu living.', title: 'Entretenimiento a lo grande.', cta: 'Explorar tecnología', route: { page: 'catalog', cat: 'televisores' }, side: 'right', pos: '30% 50%', posM: '20% 50%' },
-      { id: 'lavado', label: 'Lavado', img: 'assets/hero-lavado.jpg', alt: 'Lavarropas y secarropas en un lavadero', tag: 'Lavarropas, secarropas y lavasecarropas.', title: 'Renová tu espacio.', cta: 'Explorar lavado', route: { page: 'catalog', cat: 'lavado' }, side: 'left', pos: '70% 55%', posM: '62% 50%' },
-      { id: 'cafe', label: 'Café', img: 'assets/hero-cafe.jpg', alt: 'Cafetera espresso sobre una mesada', tag: 'Pequeños electrodomésticos para todos los días.', title: 'Tus momentos favoritos.', cta: 'Explorar café', route: { page: 'catalog', cat: 'pequenos', sub: 'cafeteras' }, side: 'right', pos: '30% 70%', posM: '22% 60%' },
+      { id: 'informatica', label: 'Informática', img: 'assets/hero-informatica.jpg', alt: 'Notebook sobre un escritorio junto a la ventana', tag: 'Notebooks, monitores, memorias y almacenamiento.', title: 'Tecnología para trabajar mejor.', cta: 'Explorar informática', route: { page: 'catalog', cat: 'informatica' }, side: 'right', pos: '35% 55%', posM: '30% 50%' },
+      { id: 'gamer', label: 'Gamer', img: 'assets/hero-gamer.jpg', alt: 'Escritorio gamer con luces de colores', tag: 'Gabinetes, monitores, placas y memorias gamer.', title: 'Armá tu setup.', cta: 'Explorar gamer', route: { page: 'catalog', cat: 'gamer' }, side: 'right', pos: '40% 50%', posM: '35% 50%' },
+      { id: 'electro', label: 'Electrodomésticos', img: 'assets/hero-cocina.jpg', alt: 'Cocina contemporánea con electrodomésticos de acero', tag: 'Cocina, hogar, climatización y belleza.', title: 'Todo para tu casa.', cta: 'Explorar electrodomésticos', route: { page: 'catalog', cat: 'electrodomesticos' }, side: 'right', pos: '30% 60%', posM: '18% 50%' },
+      { id: 'tv', label: 'Entretenimiento', img: 'assets/hero-tv.jpg', alt: 'Televisor en un living moderno', tag: 'Televisores, proyectores y barras de sonido.', title: 'Entretenimiento a lo grande.', cta: 'Explorar entretenimiento', route: { page: 'catalog', cat: 'entretenimiento' }, side: 'right', pos: '30% 50%', posM: '20% 50%' },
     ];
     const hi = (s.heroIdx || 0) % SCN.length;
     const scenes = SCN.map((c, i) => {
@@ -1614,7 +1626,7 @@ class Component extends DCLogic {
           pad: mobile ? '20px 20px 28px' : '40px 36px 36px',
           box: mobile ? { position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 85, background: '#fff', borderRadius: '12px 12px 0 0', maxHeight: '88%', overflowY: 'auto', fontFamily: "'Outfit',sans-serif" }
             : { position: 'fixed', left: '50%', top: '50%', transform: 'translate(-50%,-50%)', zIndex: 85, width: 'min(880px, calc(100vw - 48px))', maxHeight: 'calc(100vh - 48px)', overflowY: 'auto', background: '#fff', borderRadius: 4, display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', fontFamily: "'Outfit',sans-serif", boxShadow: '0 40px 80px -40px rgba(0,36,74,.5)' },
-          photoBox: { position: 'relative', background: '#F1F5FB', aspectRatio: mobile ? '4/3' : 'auto', minHeight: mobile ? 0 : 420 },
+          photoBox: { position: 'relative', background: '#fff', aspectRatio: mobile ? '4/3' : 'auto', minHeight: mobile ? 0 : 420 },
           frame: { position: 'absolute', left: '50%', top: '50%', width: fr[0], height: fr[1], transform: 'translate(-50%,-50%)' } };
       })(),
       newest: all.slice().sort((a, b) => b.added.localeCompare(a.added)).slice(0, 4).map(dec),

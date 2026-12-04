@@ -16,7 +16,7 @@ const PAGES = [
 const COPY = ['support.js', 'data.js', 'image-slot.js', 'ProductCard.dc.html', 'ProductReveal.dc.html', 'assets', 'fotos'];
 
 const TITLE = 'Neura Market — Tu casa, mejor equipada.';
-const DESC = 'Heladeras, lavarropas, cocinas, aires y televisores. Prototipo navegable: productos, marcas y precios demostrativos.';
+const DESC = 'Notebooks, monitores, impresoras, electrodomésticos y más. Catálogo mayorista con entrega en todo el país.';
 
 const META = {
   'index.html': `

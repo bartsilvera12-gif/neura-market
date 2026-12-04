@@ -1,7 +1,7 @@
 # NEURA Market
 
-Prototipo navegable de tienda de electrodomésticos: la tienda pública y su panel administrativo.
-Productos, marcas, precios y stock son **demostrativos**.
+Tienda online y panel administrativo, con el catálogo de **Fastrax S.A.** (fastrax.com.py):
+1027 productos de informática, gamer, electrodomésticos, entretenimiento, oficina, PDV, redes y más.
 
 🔗 **Demo:** (se completa al desplegar en Vercel)
 
@@ -27,7 +27,7 @@ Productos, marcas, precios y stock son **demostrativos**.
 | `Neura Market.dc.html` | Fuente de la tienda (se edita en el canvas de diseño) |
 | `Neura Market Admin.dc.html` | Fuente del panel |
 | `ProductCard.dc.html`, `ProductReveal.dc.html` | Componentes; `support.js` los carga por nombre |
-| `data.js` | Catálogo demostrativo: categorías, productos, atributos |
+| `data.js` | Catálogo: categorías, subcategorías y productos. Arriba están `COTIZACION` y `MARGEN`, que fijan el precio en guaraníes |
 | `support.js`, `image-slot.js` | Runtime del canvas y el componente de imágenes |
 | `assets/` | Logos, isotipos, fotos de hero y de categorías |
 | `fotos/` | Fotos de producto (`prod-<id>-<n>.jpg`) |
@@ -64,7 +64,16 @@ El repo trae un `Dockerfile` de dos etapas: Node corre `build.mjs` y nginx sirve
 En Coolify: **+ New → Public Repository**, pegar la URL del repo, rama `main`,
 Build Pack **Dockerfile**, puerto expuesto **80**. No hay variables de entorno.
 
+## Catálogo y precios
+
+Los datos salen del catálogo de Fastrax (tomado el 2026-12-04). El precio que ve el cliente es
+`costo en USD × COTIZACION × MARGEN`, las dos constantes del principio de `data.js`
+(hoy 6.450 Gs. por dólar y 35 % de margen). Cambiás una y se recalcula todo el catálogo.
+
+El stock es el que publica Fastrax, en dos niveles: últimas unidades o disponible.
+
 ## Fotos
 
-Las fotos de producto y la de la franja editorial son de [Pexels](https://www.pexels.com), de uso
-libre. En `fotos/_creditos.json` está el enlace a la foto original de cada archivo.
+Las de producto vienen del catálogo de Fastrax, convertidas a JPG de 600 px. Las de portada
+(`assets/hero-gamer.jpg`, `assets/hero-informatica.jpg`) son de [Pexels](https://www.pexels.com),
+de uso libre. El detalle está en `fotos/_creditos.json`.
