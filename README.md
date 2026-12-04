@@ -57,6 +57,13 @@ y abrir `http://localhost:8090/Neura%20Market.dc.html`.
 El repo ya trae `vercel.json`. Al importarlo, Vercel corre `node build.mjs` y publica `dist/`.
 No hay dependencias que instalar ni variables de entorno que configurar.
 
+## Desplegar en Coolify
+
+El repo trae un `Dockerfile` de dos etapas: Node corre `build.mjs` y nginx sirve `dist/`.
+
+En Coolify: **+ New → Public Repository**, pegar la URL del repo, rama `main`,
+Build Pack **Dockerfile**, puerto expuesto **80**. No hay variables de entorno.
+
 ## Fotos
 
 Las fotos de producto y la de la franja editorial son de [Pexels](https://www.pexels.com), de uso
