@@ -929,7 +929,8 @@ class Component extends DCLogic {
       if (n < 2) return;
       this.setState({ brFade: true });
       clearTimeout(this.brT);
-      this.brT = setTimeout(() => this.setState(s2 => ({ brOffset: ((s2.brOffset || 0) + 1) % n, brFade: false })), 700);
+      const paso = this.brPorVista || 6;
+      this.brT = setTimeout(() => this.setState(s2 => ({ brOffset: ((s2.brOffset || 0) + paso) % n, brFade: false })), 700);
     }, 3500);
   }
   startNlTimer() {
@@ -1617,7 +1618,7 @@ class Component extends DCLogic {
           verTodas: !!s.brAll, hayMas: n > (mobile ? cols * 2 : cols),
           masTexto: s.brAll ? 'Ver menos marcas' : 'Ver todas las marcas (' + n + ')',
           verMas: () => this.setState(st => ({ brAll: !st.brAll, brOffset: 0 })),
-          brands: (s.brAll ? list : list.map((_, i) => list[(i + (s.brOffset || 0)) % n]).slice(0, mobile ? cols * 2 : cols)).map((b, i) => {
+          brands: (() => { this.brPorVista = mobile ? cols * 2 : cols; return s.brAll ? list : list.map((_, i) => list[(i + (s.brOffset || 0)) % n]).slice(0, this.brPorVista); })().map((b, i) => {
             const on = s.brHover === i;
             const fadeDelay = (i % cols) * 70;
             const logo = (s.slotPhotos || {})['brand-' + b.slug] || b.logo;
