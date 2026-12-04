@@ -1636,7 +1636,10 @@ class Component extends DCLogic {
               logoColor: { position: 'absolute', inset: 0, display: 'block', backgroundImage: logo ? 'url("' + logo + '")' : 'none',
                 backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center',
                 opacity: on ? 1 : 0, transition: 'opacity .3s ease' },
-              wordStyle: { fontSize: s.brAll ? (mobile ? 15 : 'clamp(14px,1.2cqw,19px)') : (mobile ? 22 : 'clamp(20px,1.9cqw,28px)'), fontWeight: 700, letterSpacing: '-.02em', color: '#00244A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' },
+              // el nombre entero, aunque tenga que achicarse o pasar a dos renglones
+              wordStyle: { fontSize: s.brAll ? (mobile ? 13 : 'clamp(12px,1cqw,16px)') : (mobile ? 16 : 'clamp(15px,1.4cqw,22px)'),
+                fontWeight: 700, letterSpacing: '-.02em', color: '#00244A', lineHeight: 1.1, textAlign: 'center',
+                whiteSpace: 'normal', overflowWrap: 'anywhere', hyphens: 'auto', maxWidth: '100%' },
               arrowStyle: { position: 'absolute', top: 10, right: 10, width: 28, height: 28, borderRadius: '50%', background: '#1F6FD1', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: on ? 1 : 0, transform: on ? 'translate(0,0)' : 'translate(-4px,4px)', transition: 'opacity .25s, transform .25s ' + ez } };
           }),
         };
