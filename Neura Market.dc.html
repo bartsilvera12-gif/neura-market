@@ -254,6 +254,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
           </a>
         </sc-for>
       </div>
+      <sc-if value="{{ hayMas }}">
+        <div style="display:flex;justify-content:center;margin-top:28px">
+          <button onClick="{{ verMas }}" style="height:46px;padding:0 24px;border:1.5px solid rgba(255,255,255,.55);border-radius:2px;background:transparent;color:#fff;font-size:15px;font-weight:500;cursor:pointer;transition:background .25s ease,color .25s ease,border-color .25s ease" style-hover="background:#fff;color:#00244A;border-color:#fff">{{ masTexto }}</button>
+        </div>
+      </sc-if>
     </div>
   </section>
   </sc-if>
@@ -907,6 +912,7 @@ class Component extends DCLogic {
     this.brTimer = setInterval(() => {
       const st = this.state;
       if ((st.route.page || 'home') !== 'home') return;
+      if (st.brAll) return;
       const D = window.NEURA_DATA; const n = D && D.getBrands ? D.getBrands().filter(b => b.visible && b.count > 0).length : 0;
       if (n < 2) return;
       this.setState({ brFade: true });
@@ -1593,7 +1599,10 @@ class Component extends DCLogic {
         return {
           hasBrands: n > 0,
           brandGrid: { display: 'grid', gridTemplateColumns: 'repeat(' + cols + ',minmax(0,1fr))', gap: mobile ? 10 : 'clamp(10px,1.2cqw,16px)' },
-          brands: list.map((_, i) => list[(i + (s.brOffset || 0)) % n]).slice(0, cols * Math.max(1, Math.ceil(Math.min(n, 12) / cols))).map((b, i) => {
+          verTodas: !!s.brAll, hayMas: n > (mobile ? cols * 2 : cols),
+          masTexto: s.brAll ? 'Ver menos marcas' : 'Ver todas las marcas (' + n + ')',
+          verMas: () => this.setState(st => ({ brAll: !st.brAll, brOffset: 0 })),
+          brands: (s.brAll ? list : list.map((_, i) => list[(i + (s.brOffset || 0)) % n]).slice(0, mobile ? cols * 2 : cols)).map((b, i) => {
             const on = s.brHover === i;
             const fadeDelay = (i % cols) * 70;
             const logo = (s.slotPhotos || {})['brand-' + b.slug];
@@ -1604,7 +1613,7 @@ class Component extends DCLogic {
                 background: on ? '#EAF1FB' : '#fff', transform: on ? 'translateY(-3px)' : 'none', boxShadow: on ? '0 12px 24px -16px rgba(0,0,0,.45)' : 'none', transition: 'transform .25s ' + ez + ', background .25s, box-shadow .25s' },
               markBox: { display: 'flex', alignItems: 'center', justifyContent: 'center', width: '64%', height: '38%', opacity: s.brFade ? 0 : 1, transform: s.brFade ? 'translateY(-8px)' : 'none', transition: 'opacity .3s ' + fadeDelay + 'ms, transform .4s ' + fadeDelay + 'ms cubic-bezier(.2,.7,.2,1)' },
               logoStyle: { display: 'block', width: '100%', height: '100%', backgroundImage: logo ? 'url("' + logo + '")' : 'none', backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center' },
-              wordStyle: { fontSize: mobile ? 22 : 'clamp(20px,1.9cqw,28px)', fontWeight: 700, letterSpacing: '-.02em', color: '#00244A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' },
+              wordStyle: { fontSize: s.brAll ? (mobile ? 15 : 'clamp(14px,1.2cqw,19px)') : (mobile ? 22 : 'clamp(20px,1.9cqw,28px)'), fontWeight: 700, letterSpacing: '-.02em', color: '#00244A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' },
               arrowStyle: { position: 'absolute', top: 10, right: 10, width: 28, height: 28, borderRadius: '50%', background: '#1F6FD1', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: on ? 1 : 0, transform: on ? 'translate(0,0)' : 'translate(-4px,4px)', transition: 'opacity .25s, transform .25s ' + ez } };
           }),
         };

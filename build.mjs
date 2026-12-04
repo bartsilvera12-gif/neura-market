@@ -15,6 +15,7 @@ const PAGES = [
 // Componentes: support.js los pide por nombre + ".dc.html", así que conservan el nombre.
 const COPY = ['support.js', 'data.js', 'image-slot.js', 'ProductCard.dc.html', 'ProductReveal.dc.html', 'assets', 'fotos'];
 
+const VERSION = Date.now().toString(36);   // sello de esta compilación
 const TITLE = 'Neura Market — Tu casa, mejor equipada.';
 const DESC = 'Notebooks, monitores, impresoras, electrodomésticos y más. Catálogo mayorista con entrega en todo el país.';
 
@@ -58,6 +59,11 @@ for (const name of COPY) await cp(name, `${OUT}/${name}`, { recursive: true });
 for (const [src, dest] of PAGES) {
   let html = await readFile(src, 'utf8');
   for (const [from, to] of PAGES) html = html.split(from).join(to);
+
+  // Cloudflare cachea los .js por su cuenta: les ponemos versión para que un deploy se vea enseguida.
+  for (const js of ['support.js', 'data.js', 'image-slot.js']) {
+    html = html.split('"./' + js + '"').join('"./' + js + '?v=' + VERSION + '"');
+  }
 
   const head = `<title>${DOC_TITLE[dest]}</title>${META[dest]}\n</head>`;
   if (!html.includes('</head>')) throw new Error(`${src}: no encontré </head>`);
