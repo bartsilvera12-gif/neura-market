@@ -1082,13 +1082,17 @@
   const catOv = ls.get('admin.categories', null); if (catOv) { const base = Object.fromEntries(categories.map(c => [c.id, c])); categories.splice(0, categories.length, ...catOv.map(c => Object.assign({ photo: (base[c.id] || {}).photo, pos: (base[c.id] || {}).pos }, c))); }
   // Marcas: se derivan del campo `brand` de los productos (única fuente). El panel solo guarda orden, visibilidad y marcas nuevas.
   const slug = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  // Marcas con logo en assets/marcas/<slug>.png
+  const LOGOS = new Set(['acer','adecom','amp','asus','asustor','atrian','benq','brady','dell','epson','fayser','ftx','fujikura','gigabyte','hikvision','hp','igloo','intel','jvc','kingston','kitchenaid','klip','lanpro','lenovo','lg','microsoft','msi','multilaser','optoma','sental-paraguay','transition','xiaomi','xtech']);
   const getBrands = () => {
     const prods = getProducts();
     const cfg = ls.get('admin.brands', []);
     const names = [...new Set([...cfg.map(b => b.name), ...prods.map(p => p.brand).filter(Boolean)])];
     return names.map(name => {
       const c = cfg.find(b => b.name === name) || {};
-      return { name, slug: slug(name), visible: c.visible !== false, order: c.order != null ? c.order : 999,
+      const sl = slug(name);
+      return { name, slug: sl, logo: LOGOS.has(sl) ? 'assets/marcas/' + sl + '.png' : null,
+        visible: c.visible !== false, order: c.order != null ? c.order : 999,
         count: prods.filter(p => p.brand === name && p.active !== false).length };
     }).sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
   };

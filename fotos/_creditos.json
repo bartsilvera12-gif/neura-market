@@ -1,5 +1,6 @@
 {
  "_nota": "Las fotos de producto (prod-<codigo>-1.jpg) vienen del catálogo de Fastrax S.A. (fastrax.com.py), bajadas el 2026-12-04 desde /documentos/<codigo>.png y convertidas a JPG de 600 px.",
  "_heroes": "assets/hero-gamer.jpg y assets/hero-informatica.jpg son de Pexels (uso libre): pexels.com/photo/4317157 y pexels.com/photo/1128207.",
- "_og": "assets/og-market.jpg se arma sobre assets/hero-cocina.jpg."
+ "_og": "assets/og-market.jpg se arma sobre assets/hero-cocina.jpg.",
+ "_logos": "assets/marcas/<marca>.png: los logos que pasó Karen, recortados y con el fondo sacado. En la franja de marcas se ven en azul (mask) y a color al pasar el mouse."
 }

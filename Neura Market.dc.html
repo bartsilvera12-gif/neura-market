@@ -247,7 +247,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <sc-for list="{{ brands }}" as="b" hint-placeholder-count="6">
           <a href="#" onClick="{{ b.go }}" onMouseEnter="{{ b.enter }}" onMouseLeave="{{ b.leave }}" onFocus="{{ b.enter }}" onBlur="{{ b.leave }}" aria-label="Ver productos {{ b.name }}" style="{{ b.cell }}">
             <span style="{{ b.markBox }}">
-              <sc-if value="{{ b.hasLogo }}"><span role="img" aria-label="{{ b.name }}" style="{{ b.logoStyle }}"></span></sc-if>
+              <sc-if value="{{ b.hasLogo }}"><span role="img" aria-label="{{ b.name }}" style="position:relative;display:block;width:100%;height:100%"><span style="{{ b.logoAzul }}"></span><span style="{{ b.logoColor }}"></span></span></sc-if>
               <sc-if value="{{ b.noLogo }}"><span style="{{ b.wordStyle }}">{{ b.name }}</span></sc-if>
             </span>
             <span aria-hidden="true" style="{{ b.arrowStyle }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></span>
@@ -1620,14 +1620,22 @@ class Component extends DCLogic {
           brands: (s.brAll ? list : list.map((_, i) => list[(i + (s.brOffset || 0)) % n]).slice(0, mobile ? cols * 2 : cols)).map((b, i) => {
             const on = s.brHover === i;
             const fadeDelay = (i % cols) * 70;
-            const logo = (s.slotPhotos || {})['brand-' + b.slug];
+            const logo = (s.slotPhotos || {})['brand-' + b.slug] || b.logo;
             return { name: b.name, hasLogo: !!logo, noLogo: !logo,
               go: e => { e.preventDefault(); this.go({ page: 'catalog' }); this.setState({ f: { brands: [b.name], price: null, stock: false, attrs: {} } }); },
               enter: () => this.setState({ brHover: i }), leave: () => this.setState({ brHover: null }),
               cell: { position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', aspectRatio: mobile ? '3/2' : '4/3', borderRadius: 8, textDecoration: 'none', color: '#00244A', cursor: 'pointer',
                 background: on ? '#EAF1FB' : '#fff', transform: on ? 'translateY(-3px)' : 'none', boxShadow: on ? '0 12px 24px -16px rgba(0,0,0,.45)' : 'none', transition: 'transform .25s ' + ez + ', background .25s, box-shadow .25s' },
               markBox: { display: 'flex', alignItems: 'center', justifyContent: 'center', width: '64%', height: '38%', opacity: s.brFade ? 0 : 1, transform: s.brFade ? 'translateY(-8px)' : 'none', transition: 'opacity .3s ' + fadeDelay + 'ms, transform .4s ' + fadeDelay + 'ms cubic-bezier(.2,.7,.2,1)' },
-              logoStyle: { display: 'block', width: '100%', height: '100%', backgroundImage: logo ? 'url("' + logo + '")' : 'none', backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center' },
+              // dos capas: la silueta azul y el logo a color, que aparece al pasar el mouse
+              logoAzul: { position: 'absolute', inset: 0, display: 'block', backgroundColor: '#1F6FD1',
+                WebkitMaskImage: logo ? 'url("' + logo + '")' : 'none', maskImage: logo ? 'url("' + logo + '")' : 'none',
+                WebkitMaskSize: 'contain', maskSize: 'contain', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat',
+                WebkitMaskPosition: 'center', maskPosition: 'center', WebkitMaskMode: 'alpha', maskMode: 'alpha',
+                opacity: on ? 0 : 1, transition: 'opacity .3s ease' },
+              logoColor: { position: 'absolute', inset: 0, display: 'block', backgroundImage: logo ? 'url("' + logo + '")' : 'none',
+                backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center',
+                opacity: on ? 1 : 0, transition: 'opacity .3s ease' },
               wordStyle: { fontSize: s.brAll ? (mobile ? 15 : 'clamp(14px,1.2cqw,19px)') : (mobile ? 22 : 'clamp(20px,1.9cqw,28px)'), fontWeight: 700, letterSpacing: '-.02em', color: '#00244A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' },
               arrowStyle: { position: 'absolute', top: 10, right: 10, width: 28, height: 28, borderRadius: '50%', background: '#1F6FD1', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: on ? 1 : 0, transform: on ? 'translate(0,0)' : 'translate(-4px,4px)', transition: 'opacity .25s, transform .25s ' + ez } };
           }),
