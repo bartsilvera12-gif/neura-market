@@ -13,7 +13,7 @@ const PAGES = [
   ['Neura Market Admin.dc.html', 'admin.html'],
 ];
 // Componentes: support.js los pide por nombre + ".dc.html", así que conservan el nombre.
-const COPY = ['support.js', 'data.js', 'image-slot.js', 'ProductCard.dc.html', 'ProductReveal.dc.html', 'assets', 'fotos'];
+const COPY = ['support.js', 'data.js', 'image-slot.js', 'cuenta.js', 'ProductCard.dc.html', 'ProductReveal.dc.html', 'assets', 'fotos'];
 
 const VERSION = Date.now().toString(36);   // sello de esta compilación
 const TITLE = 'Neura Market — Tu casa, mejor equipada.';
@@ -61,7 +61,7 @@ for (const [src, dest] of PAGES) {
   for (const [from, to] of PAGES) html = html.split(from).join(to);
 
   // Cloudflare cachea los .js por su cuenta: les ponemos versión para que un deploy se vea enseguida.
-  for (const js of ['support.js', 'data.js', 'image-slot.js']) {
+  for (const js of ['support.js', 'data.js', 'image-slot.js', 'cuenta.js']) {
     html = html.split('"./' + js + '"').join('"./' + js + '?v=' + VERSION + '"');
   }
 

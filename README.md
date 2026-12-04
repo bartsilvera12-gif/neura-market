@@ -72,6 +72,21 @@ Los datos salen del catálogo de Fastrax (tomado el 2026-12-04). El precio que v
 
 El stock es el que publica Fastrax, en dos niveles: últimas unidades o disponible.
 
+## Cuentas y pedidos (Supabase)
+
+La tienda se conecta al Supabase propio de Neura (`api.neura.com.py`). El esquema está en
+[`sql/01_cuentas_y_pedidos.sql`](sql/01_cuentas_y_pedidos.sql): tres tablas en `public` con prefijo
+`nm_` (perfiles, pedidos e ítems), un disparador que arma el perfil al registrarse y políticas RLS
+que dejan a cada cliente ver y escribir solo lo suyo.
+
+El acceso es con **número de WhatsApp y contraseña**, sin código por SMS: el servidor tiene
+`phone_autoconfirm` activado, así que la cuenta queda lista al registrarse.
+
+`cuenta.js` es el cliente del navegador. La clave anónima que lleva es pública a propósito — así
+funciona Supabase — y lo que protege los datos son las políticas RLS.
+
+Sin sesión la tienda sigue andando igual: los datos y los pedidos quedan en el navegador, como antes.
+
 ## Fotos
 
 Las de producto vienen del catálogo de Fastrax, convertidas a JPG de 600 px. Las de portada

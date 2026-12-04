@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&amp;display=swap">
 <script src="./data.js"></script>
 <script src="./image-slot.js"></script>
+<script src="./cuenta.js"></script>
 <style>
 body{margin:0;background:#fff;font-family:'Outfit',sans-serif;color:#00244A;-webkit-font-smoothing:antialiased}
 a{color:#1F6FD1}a:hover{color:#00244A}
@@ -586,7 +587,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <sc-if value="{{ is.orders }}" hint-placeholder-val="{{ false }}">
 <section style="padding:clamp(28px,3cqw,48px) clamp(16px,3.6cqw,56px) 48px;max-width:1100px">
   <h1 style="font-size:clamp(32px,4cqw,56px);font-weight:800;letter-spacing:-.02em;line-height:1;margin:0">Mis pedidos</h1>
-  <p style="font-size:15px;color:rgba(0,36,74,.7);margin:10px 0 32px">Demo: se muestran los pedidos guardados en este navegador. Con backend, se listan los pedidos de tu cuenta.</p>
+  <p style="font-size:15px;color:rgba(0,36,74,.7);margin:10px 0 32px">{{ textoPedidos }}</p>
   <sc-if value="{{ noOrders }}"><div style="padding:40px 0;border-top:1px solid rgba(0,36,74,.12);display:flex;flex-direction:column;gap:16px;align-items:flex-start"><h2 style="font-size:24px;font-weight:700;margin:0">Todavía no hiciste pedidos.</h2><button onClick="{{ nav.catalog }}" style="height:50px;padding:0 24px;background:#1F6FD1;color:#fff;border:none;border-radius:2px;font-size:15px;cursor:pointer">Explorar productos</button></div></sc-if>
   <sc-for list="{{ orderList }}" as="o" hint-placeholder-count="0">
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px 24px;align-items:center;padding:22px 0;border-top:1px solid rgba(0,36,74,.12)">
@@ -602,7 +603,31 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <sc-if value="{{ is.account }}" hint-placeholder-val="{{ false }}">
 <section style="padding:clamp(28px,3cqw,48px) clamp(16px,3.6cqw,56px) 48px">
   <h1 style="font-size:clamp(32px,4cqw,56px);font-weight:800;letter-spacing:-.02em;line-height:1;margin:0">Mi cuenta</h1>
-  <p style="font-size:15px;color:rgba(0,36,74,.7);margin:10px 0 32px;max-width:62ch">Demo sin inicio de sesión: tus datos se guardan en este navegador para completar el checkout más rápido. El acceso con cuenta requiere backend de autenticación.</p>
+  <sc-if value="{{ cta.dentro }}">
+    <p style="font-size:15px;color:rgba(0,36,74,.7);margin:10px 0 28px;max-width:62ch">Sesión iniciada como <strong style="color:#00244A">{{ cta.quien }}</strong>. Tus datos y pedidos quedan guardados en tu cuenta.
+      <button onClick="{{ cta.salir }}" style="all:unset;cursor:pointer;margin-left:10px;color:#1F6FD1;font-weight:500" style-hover="color:#00244A">Cerrar sesión</button></p>
+  </sc-if>
+  <sc-if value="{{ cta.anon }}">
+    <p style="font-size:15px;color:rgba(0,36,74,.7);margin:10px 0 24px;max-width:62ch">Entrá con tu WhatsApp para tener tus datos y tus pedidos en cualquier dispositivo. Si preferís, podés comprar sin cuenta: los datos quedan en este navegador.</p>
+    <form onSubmit="{{ cta.enviar }}" style="display:flex;flex-direction:column;gap:16px;max-width:460px;margin-bottom:40px;padding:24px;background:#F1F5FB;border-radius:4px">
+      <h2 style="margin:0;font-size:20px;font-weight:700">{{ cta.titulo }}</h2>
+      <sc-if value="{{ cta.registrando }}">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:14px">
+          <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500">Nombre<input value="{{ cta.nombre }}" onChange="{{ cta.onNombre }}" style="height:48px;padding:0 14px;border:1.5px solid rgba(0,36,74,.2);border-radius:2px;font-size:15px;background:#fff"></label>
+          <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500">Apellido<input value="{{ cta.apellido }}" onChange="{{ cta.onApellido }}" style="height:48px;padding:0 14px;border:1.5px solid rgba(0,36,74,.2);border-radius:2px;font-size:15px;background:#fff"></label>
+        </div>
+      </sc-if>
+      <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500">WhatsApp<input value="{{ cta.wa }}" onChange="{{ cta.onWa }}" inputMode="tel" placeholder="0981 123 456" style="height:48px;padding:0 14px;border:1.5px solid rgba(0,36,74,.2);border-radius:2px;font-size:15px;background:#fff"></label>
+      <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500">Contraseña<input value="{{ cta.clave }}" onChange="{{ cta.onClave }}" type="password" autoComplete="current-password" placeholder="Al menos 6 caracteres" style="height:48px;padding:0 14px;border:1.5px solid rgba(0,36,74,.2);border-radius:2px;font-size:15px;background:#fff"></label>
+      <sc-if value="{{ cta.hayMsg }}"><p role="alert" style="margin:0;font-size:14px;color:#B3261E">{{ cta.msg }}</p></sc-if>
+      <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+        <button type="submit" style="height:50px;padding:0 26px;background:#1F6FD1;color:#fff;border:none;border-radius:2px;font-size:15px;font-weight:600;cursor:pointer" style-hover="background:#00244A">{{ cta.accion }}</button>
+        <button type="button" onClick="{{ cta.cambiar }}" style="all:unset;cursor:pointer;font-size:14px;color:#1F6FD1" style-hover="color:#00244A">{{ cta.otroTexto }}</button>
+      </div>
+    </form>
+  </sc-if>
+  <sc-if value="{{ cta.caida }}"><p style="font-size:14px;color:rgba(0,36,74,.7);margin:10px 0 24px;max-width:62ch">No pudimos conectar con el servicio de cuentas. Podés seguir comprando igual: tus datos quedan en este navegador.</p></sc-if>
+
   <div style="{{ detailGridTop }}">
     <nav style="display:flex;flex-direction:column;border-top:1.5px solid #00244A">
       <button onClick="{{ nav.orders }}" style="all:unset;cursor:pointer;display:flex;justify-content:space-between;padding:18px 0;border-bottom:1px solid rgba(0,36,74,.12);font-size:17px" style-hover="color:#1F6FD1">Mis pedidos<span>{{ ordersCount }}</span></button>
@@ -880,6 +905,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 class Component extends DCLogic {
   state = {
     shown: PAGINA,
+    cuenta: null,
+    au: { modo: 'entrar', wa: '', clave: '', nombre: '', apellido: '', msg: '', cargando: false },
     ready: !!window.NEURA_DATA, w: 1280, heroIn: false,
     route: { page: 'home' }, cart: [], favs: [], orders: [], lastOrder: null,
     q: '', sugOpen: false, sugIdx: -1,
@@ -912,6 +939,15 @@ class Component extends DCLogic {
     this.heroT = setTimeout(() => this.setState({ heroIn: true }), 80);
     this.setupReveal();
     this.setupFabWatch();
+    if (window.NEURA_CUENTA) this.desuscribirCuenta = window.NEURA_CUENTA.suscribir(est => {
+      this.setState({ cuenta: { ...est } });
+      const r = est.perfil;
+      if (r) this.setState(st => {
+        const pf = { ...st.profile };
+        ['nombre', 'apellido', 'wa', 'ciudad', 'zona', 'dir'].forEach(k => { if (!pf[k] && r[k]) pf[k] = r[k]; });
+        return { profile: pf };
+      });
+    });
     this.startHeroTimer();
     this.startNlTimer();
     this.startBrTimer();
@@ -1015,6 +1051,7 @@ class Component extends DCLogic {
   componentWillUnmount() {
     clearInterval(this.brTimer); clearTimeout(this.brT);
     window.removeEventListener('resize', this.measure); window.removeEventListener('keydown', this.onKey);
+    this.desuscribirCuenta && this.desuscribirCuenta();
     this.ro && this.ro.disconnect(); this.io && this.io.disconnect(); this.fabIo && this.fabIo.disconnect(); if (this.onFabScroll) { window.removeEventListener('scroll', this.onFabScroll); this.scrollRef.current && this.scrollRef.current.removeEventListener('scroll', this.onFabScroll); } this.mo && this.mo.disconnect(); this.sweep && window.removeEventListener('scroll', this.sweep); clearTimeout(this.toastT); clearTimeout(this.heroT); clearInterval(this.heroTimer);
   }
   measure = () => { const el = this.contentRef.current; const w = el ? el.offsetWidth : window.innerWidth; if (w && Math.abs(w - this.state.w) > 2) this.setState({ w }); };
@@ -1204,6 +1241,10 @@ class Component extends DCLogic {
     const saved = D.ls.get('orders', []);
     if (!saved.length || saved[0].code !== code) return this.setState({ coErr: { _: 'No pudimos guardar el pedido. Intentá de nuevo.' } });
     D.ls.set('lastOrder', order); D.ls.set('cart', []);
+    if (window.NEURA_CUENTA && window.NEURA_CUENTA.estado.sesion) {
+      window.NEURA_CUENTA.guardarPedido({ ...order, id: order.code })
+        .catch(() => this.toast({ title: 'Pedido registrado', text: 'Quedó guardado en este navegador; no pudimos sumarlo a tu cuenta.' }));
+    }
     this.setState({ orders, lastOrder: order, cart: [], coErr: {} }, () => this.go({ page: 'confirm' }));
   };
   payLabel(D, id) { if (id === 'coordinar') return 'A coordinar al confirmar'; const p = D.config.payments.find(x => x.id === id); return p ? p.label : id; }
@@ -1321,11 +1362,50 @@ class Component extends DCLogic {
         sendWa: () => D.config.whatsapp ? window.open('https://wa.me/' + D.config.whatsapp + '?text=' + encodeURIComponent(waText), '_blank') : this.toast({ title: 'WhatsApp sin configurar', text: 'Demo: cargá el número comercial en el panel para enviar el pedido.' }) };
     } else v.ord = { customer: {}, items: [] };
 
-    // orders
-    v.orderList = s.orders.map(o => ({ code: o.code, status: o.status, totalText: D.fmt(o.total),
+    // orders: los de la cuenta cuando hay sesión, si no los de este navegador
+    const remotos = (s.cuenta && s.cuenta.sesion && s.cuenta.pedidos) ? s.cuenta.pedidos : null;
+    const listaPedidos = remotos
+      ? remotos.map(o => ({ code: o.codigo, status: o.estado, total: o.total, date: o.creado,
+          items: (o.nm_pedido_items || []).map(i => ({ qty: i.cantidad, name: i.nombre })) }))
+      : s.orders;
+    v.orderList = listaPedidos.map(o => ({ code: o.code, status: o.status, totalText: D.fmt(o.total),
       dateText: new Date(o.date).toLocaleDateString('es-PY', { dateStyle: 'medium' }),
       summary: o.items.map(i => i.qty + ' × ' + i.name).join(' · ') }));
-    v.noOrders = !s.orders.length; v.ordersCount = s.orders.length;
+    v.noOrders = !listaPedidos.length; v.ordersCount = listaPedidos.length;
+    v.textoPedidos = remotos ? 'Estos son los pedidos de tu cuenta: los ves desde cualquier dispositivo.'
+      : 'Estos pedidos están guardados en este navegador. Entrá con tu cuenta para tenerlos en todos tus dispositivos.';
+
+    // cuenta en Supabase
+    const C = window.NEURA_CUENTA, cu = s.cuenta || {};
+    const au = s.au;
+    const setAu = patch => this.setState(st => ({ au: { ...st.au, ...patch } }));
+    v.cta = {
+      hay: !!C, listo: !!cu.listo, dentro: !!cu.sesion, anon: !!cu.listo && !cu.sesion,
+      caida: !!cu.error, modo: au.modo, entrando: au.modo === 'entrar', registrando: au.modo === 'registrar',
+      titulo: au.modo === 'entrar' ? 'Iniciá sesión' : 'Creá tu cuenta',
+      accion: au.cargando ? 'Un momento…' : (au.modo === 'entrar' ? 'Entrar' : 'Crear cuenta'),
+      otroTexto: au.modo === 'entrar' ? '¿No tenés cuenta? Creala' : 'Ya tengo cuenta',
+      cambiar: () => setAu({ modo: au.modo === 'entrar' ? 'registrar' : 'entrar', msg: '' }),
+      wa: au.wa, clave: au.clave, nombre: au.nombre, apellido: au.apellido,
+      onWa: e => setAu({ wa: e.target.value }), onClave: e => setAu({ clave: e.target.value }),
+      onNombre: e => setAu({ nombre: e.target.value }), onApellido: e => setAu({ apellido: e.target.value }),
+      msg: au.msg, hayMsg: !!au.msg, cargando: au.cargando,
+      quien: cu.sesion ? ((cu.perfil && cu.perfil.nombre) || (cu.sesion.phone ? '+' + cu.sesion.phone : 'tu cuenta')) : '',
+      enviar: async e => {
+        e.preventDefault();
+        if (!C) return;
+        setAu({ cargando: true, msg: '' });
+        try {
+          if (au.modo === 'entrar') await C.entrar({ wa: au.wa, clave: au.clave });
+          else await C.registrar({ wa: au.wa, clave: au.clave, nombre: au.nombre, apellido: au.apellido });
+          setAu({ cargando: false, clave: '', msg: '' });
+          this.toast({ title: au.modo === 'entrar' ? 'Sesión iniciada' : 'Cuenta creada', text: 'Tus pedidos y datos quedan guardados en tu cuenta.' });
+        } catch (err) {
+          setAu({ cargando: false, msg: err.message || 'No pudimos completar la operación.' });
+        }
+      },
+      salir: async () => { if (C) await C.salir(); this.toast({ title: 'Sesión cerrada', text: 'Tus datos siguen guardados en tu cuenta.' }); },
+    };
 
     // account
     v.pf = s.profile; v.onPf = {};
@@ -1333,7 +1413,13 @@ class Component extends DCLogic {
     v.saveProfile = e => {
       e.preventDefault(); const pf = this.state.profile; D.ls.set('profile', pf);
       this.setState(st => ({ co: { ...st.co, nombre: st.co.nombre || pf.nombre, apellido: st.co.apellido || pf.apellido, wa: st.co.wa || pf.wa.replace(/^0/, ''), dir: st.co.dir || pf.dir, ciudad: st.co.ciudad || pf.ciudad } }));
-      this.toast({ title: 'Datos guardados', text: 'Demo: guardados en este navegador. Se usan para completar el checkout.' });
+      if (window.NEURA_CUENTA && window.NEURA_CUENTA.estado.sesion) {
+        window.NEURA_CUENTA.guardarPerfil(pf)
+          .then(() => this.toast({ title: 'Datos guardados', text: 'Quedaron en tu cuenta: los vas a tener en cualquier dispositivo.' }))
+          .catch(() => this.toast({ title: 'Guardado en este navegador', text: 'No pudimos guardarlos en tu cuenta. Probá de nuevo más tarde.' }));
+      } else {
+        this.toast({ title: 'Datos guardados', text: 'Quedaron en este navegador. Creá una cuenta para tenerlos en todos tus dispositivos.' });
+      }
     };
 
     // contact
