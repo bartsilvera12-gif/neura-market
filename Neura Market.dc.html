@@ -29,6 +29,8 @@ html{scrollbar-width:thin;scrollbar-color:#1F6FD1 #fff}
 button,input,select,textarea{font-family:inherit}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid #4DA3FF;outline-offset:2px}
 @keyframes nmHeroBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes nmTitila{0%,49%{opacity:0}50%,100%{opacity:1}}
+@keyframes nmBrillo{0%,100%{opacity:.3;transform:translate(-50%,-50%) scale(.8)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </helmet>
@@ -38,9 +40,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <div ref="{{ contentRef }}" style="container-type:inline-size;font-family:'Outfit',sans-serif;color:#00244A;background:#fff;min-height:100%">
 
 <sc-if value="{{ desktop }}" hint-placeholder-val="{{ true }}">
-<header style="position:sticky;top:-36px;z-index:40;background:#fff">
-  <div style="height:36px;background:#00244A;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 clamp(16px,3.6cqw,56px);font-size:13px">
-    <span style="display:flex;gap:10px;align-items:center;white-space:nowrap;overflow:hidden"><span style="color:#4DA3FF;font-weight:500">Catálogo Fastrax</span><span>Precios orientativos · sujetos a confirmación de stock y cotización</span></span>
+<header style="{{ cabStyle }}">
+  <div style="{{ barraStyle }}">
+    <sc-if value="{{ navidad }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{ pesebre.caja }}"><img src="assets/pesebre.png" alt="" style="{{ pesebre.img }}"><span style="{{ pesebre.brillo }}"></span></span></sc-if>
+    <span></span>
     <nav style="display:flex;gap:24px;white-space:nowrap">
       <button onClick="{{ nav.contact }}" style="all:unset;cursor:pointer" style-hover="color:#4DA3FF">Contacto</button>
       <button onClick="{{ nav.faq }}" style="all:unset;cursor:pointer" style-hover="color:#4DA3FF">Preguntas frecuentes</button>
@@ -48,7 +51,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     </nav>
   </div>
   <div style="display:flex;align-items:center;gap:clamp(24px,3cqw,48px);height:92px;padding:0 clamp(16px,3.6cqw,56px)">
-    <button onClick="{{ nav.home }}" aria-label="Neura Market — inicio" style="all:unset;cursor:pointer;display:flex;flex:none"><img src="assets/logo-blanco-fondo.png" alt="Neura market" style="height:58px;width:auto;display:block"></button>
+    <button onClick="{{ nav.home }}" aria-label="Neura Market — inicio" style="all:unset;cursor:pointer;display:flex;flex:none"><span style="position:relative;display:block"><img src="assets/logo-blanco-fondo.png" alt="Neura market" style="height:58px;width:auto;display:block"><sc-if value="{{ navidad }}" hint-placeholder-val="{{ false }}"><img src="assets/gorro-navidad.png" alt="" aria-hidden="true" style="{{ gorro }}"></sc-if></span></button>
     <div style="position:relative;flex:1;max-width:760px">
       <form onSubmit="{{ searchSubmit }}" role="search" style="display:flex;align-items:center;height:52px;border:1.5px solid rgba(0,36,74,.18);border-radius:2px;background:#fff;padding:0 5px 0 18px;gap:12px">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F6FD1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
@@ -124,12 +127,12 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 </sc-if>
 
 <sc-if value="{{ mobile }}" hint-placeholder-val="{{ false }}">
-<header style="position:sticky;top:-30px;z-index:40;background:#fff;border-bottom:1px solid rgba(0,36,74,.1)">
-  <div style="height:30px;background:#00244A;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px"><span style="color:#4DA3FF;font-weight:500">Catálogo Fastrax</span>· precios orientativos</div>
+<header style="{{ cabMovilStyle }}">
+  <div style="{{ barraStyle }}"><sc-if value="{{ navidad }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{ pesebre.caja }}"><img src="assets/pesebre.png" alt="" style="{{ pesebre.img }}"><span style="{{ pesebre.brillo }}"></span></span></sc-if></div>
   <div style="display:flex;align-items:center;justify-content:space-between;height:70px;padding:0 6px">
     <div style="display:flex;align-items:center;gap:2px">
       <button onClick="{{ openMenu }}" aria-label="Menú" style="all:unset;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" x2="20" y1="7" y2="7"></line><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="17" y2="17"></line></svg></button>
-      <button onClick="{{ nav.home }}" aria-label="Neura Market — inicio" style="all:unset;cursor:pointer;display:flex;padding:0 6px"><img src="assets/logo-blanco-fondo.png" alt="Neura market" style="height:54px;width:auto;display:block"></button>
+      <button onClick="{{ nav.home }}" aria-label="Neura Market — inicio" style="all:unset;cursor:pointer;display:flex;padding:0 6px"><span style="position:relative;display:block"><img src="assets/logo-blanco-fondo.png" alt="Neura market" style="height:54px;width:auto;display:block"><sc-if value="{{ navidad }}" hint-placeholder-val="{{ false }}"><img src="assets/gorro-navidad.png" alt="" aria-hidden="true" style="{{ gorro }}"></sc-if></span></button>
     </div>
     <div style="display:flex;align-items:center">
       <button onClick="{{ nav.favs }}" aria-label="Favoritos" style="all:unset;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;position:relative"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg><sc-if value="{{ hasFavs }}"><span style="position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#1F6FD1;color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center">{{ favCount }}</span></sc-if></button>
@@ -158,14 +161,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 </sc-if>
 
 <sc-if value="{{ promo.open }}" hint-placeholder-val="{{ true }}">
-<aside aria-label="Ofertas" style="background:linear-gradient(100deg,#00244A 0%,#1F6FD1 100%);color:#fff">
+<aside aria-label="{{ promo.etiqueta }}" style="{{ promo.aside }}">
   <div style="{{ promo.row }}">
-    <span style="flex:none;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;background:#4DA3FF;color:#00244A;padding:4px 9px;border-radius:2px">Ofertas</span>
-    <button onClick="{{ promo.go }}" style="{{ promo.titleBtn }}">Semana de informática y gamer</button>
-    <sc-if value="{{ desktop }}"><span style="font-size:14px;font-weight:300;color:rgba(255,255,255,.78);white-space:nowrap">Lo más buscado del catálogo</span></sc-if>
+    <span style="{{ promo.pill }}">{{ promo.etiqueta }}</span>
+    <button onClick="{{ promo.go }}" style="{{ promo.titleBtn }}">{{ promo.titulo }}</button>
+    <sc-if value="{{ desktop }}"><span style="font-size:14px;font-weight:300;color:rgba(255,255,255,.78);white-space:nowrap">{{ promo.sub }}</span></sc-if>
     <span style="flex:1"></span>
-    <sc-if value="{{ desktop }}"><button onClick="{{ promo.go }}" style="{{ promo.cta }}" style-hover="background:#fff;color:#1F6FD1;gap:14px">Ver ofertas<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></sc-if>
-    <sc-if value="{{ mobile }}"><button onClick="{{ promo.go }}" aria-label="Ver ofertas" style="{{ promo.ctaMini }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></sc-if>
+    <sc-if value="{{ promo.btnPlano }}" hint-placeholder-val="{{ false }}"><button onClick="{{ promo.go }}" style="{{ promo.cta }}" style-hover="background:#fff;color:#00244A;gap:14px">{{ promo.ctaTexto }}<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></sc-if>
+    <sc-if value="{{ promo.miniPlano }}" hint-placeholder-val="{{ false }}"><button onClick="{{ promo.go }}" aria-label="Ver ofertas" style="{{ promo.ctaMini }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></sc-if>
     <button onClick="{{ promo.close }}" aria-label="Cerrar el aviso de ofertas" style="{{ promo.closeBtn }}" style-hover="background:rgba(255,255,255,.16);color:#fff"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
   </div>
 </aside>
@@ -194,6 +197,28 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       </sc-for>
     </div>
   </section>
+
+  <sc-if value="{{ navidad }}" hint-placeholder-val="{{ false }}">
+  <section aria-labelledby="regalos-h" style="{{ regalos.seccion }}">
+    <div style="{{ regalos.cabecera }}">
+      <div>
+        <span style="{{ regalos.kicker }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 7.6 8h2.2L5.8 13.5h2.6L4 19.5h7v2.5h2v-2.5h7l-4.4-6h2.6L14.2 8h2.2L12 2Z"></path></svg>Edición Navidad</span>
+        <h2 id="regalos-h" style="{{ regalos.h2 }}">Regalos por presupuesto</h2>
+      </div>
+      <p style="{{ regalos.bajada }}">Decinos cuánto querés gastar y te mostramos todo lo que entra. Después lo cerramos por WhatsApp.</p>
+    </div>
+    <div style="{{ regalos.grilla }}">
+      <sc-for list="{{ regalos.cajas }}" as="g" hint-placeholder-count="4">
+        <button onClick="{{ g.go }}" style="{{ g.style }}" style-hover="transform:translateY(-4px);box-shadow:0 22px 40px -24px rgba(0,36,74,.45)">
+          <span style="{{ g.iconBox }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"></rect><path d="M12 8v13"></path><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"></path></svg></span>
+          <span style="{{ g.tituloStyle }}">{{ g.titulo }}</span>
+          <span style="{{ g.pieStyle }}">{{ g.pie }}</span>
+          <span style="{{ g.cuentaStyle }}">{{ g.cuenta }}</span>
+        </button>
+      </sc-for>
+    </div>
+  </section>
+  </sc-if>
 
   <section aria-labelledby="cats-h" style="padding:clamp(48px,5.5cqw,88px) clamp(16px,3.6cqw,56px) clamp(24px,3cqw,48px)">
     <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:clamp(20px,2.2cqw,32px)">
@@ -701,6 +726,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 </main>
 
 <footer style="position:relative;overflow:hidden;background:#00244A;color:#fff;padding:clamp(48px,6cqw,88px) clamp(16px,3.6cqw,56px) 32px;margin-top:clamp(40px,5cqw,80px)">
+  <sc-if value="{{ navidad }}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" style="{{ luces.cajaPie }}"><span style="{{ luces.tiraPie }}"></span><span style="{{ luces.altPie }}"></span></div>
+  </sc-if>
   <img src="assets/logo-una-tinta-blanco.png" alt="" aria-hidden="true" style="position:absolute;right:-3%;bottom:14%;width:clamp(300px,42cqw,700px);height:auto;opacity:.07;pointer-events:none;user-select:none">
   <div data-stagger="" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:40px">
     <div style="display:flex;flex-direction:column;gap:20px">
@@ -733,7 +761,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     </div>
   </div>
   <div style="margin-top:56px;padding-top:20px;border-top:1px solid rgba(77,163,255,.35);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px">
-    <span>© 2026 Neura Market · Desarrollado por <a href="https://neura.com.py" target="_blank" rel="noopener" style="color:#4DA3FF;text-decoration:none" style-hover="color:#fff;text-decoration:underline">Neura</a></span>
+    <sc-if value="{{ navidad }}" hint-placeholder-val="{{ false }}"><span style="color:#E8B33C">{{ saludo }}</span></sc-if><span>© 2026 Neura Market · Desarrollado por <a href="https://neura.com.py" target="_blank" rel="noopener" style="color:#4DA3FF;text-decoration:none" style-hover="color:#fff;text-decoration:underline">Neura</a></span>
   </div>
 </footer>
 <div style="{{ fabStack }}">
@@ -901,6 +929,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     return salida;
   };
   const PAGINA = 24;   // productos por tanda en el catálogo
+  // Toque navideño de la tienda. Poné false (y recompilá) y todo vuelve a como estaba.
+  const NAVIDAD = true;
 
 class Component extends DCLogic {
   state = {
@@ -1067,6 +1097,12 @@ class Component extends DCLogic {
   setScroll(y) { if (this.framed()) { if (this.scrollRef.current) this.scrollRef.current.scrollTop = y; } else window.scrollTo(0, y); }
   save(k, v) { window.NEURA_DATA && window.NEURA_DATA.ls.set(k, v); }
   same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+  // Navidad: abre el catálogo con el filtro de precio puesto.
+  irAlRegalo = id => {
+    this.go({ page: 'catalog', sort: 'asc' });
+    this.setState(st => ({ f: { ...st.f, price: id }, shown: PAGINA }));
+  };
 
   go = route => {
     const D = window.NEURA_DATA; const cur = this.state.route;
@@ -1480,6 +1516,7 @@ class Component extends DCLogic {
 
   renderVals() {
     const D = window.NEURA_DATA; const s = this.state;
+    const navidad = NAVIDAD;   // toque navideño (ver la constante de más arriba)
     const framed = this.framed();
     const mobile = framed || s.w < 760;
     const narrow = s.w < 350;
@@ -1516,6 +1553,16 @@ class Component extends DCLogic {
       scrollTop: () => this.setScroll(0),
       promo: {
         open: !s.promoOff,
+        aside: { color: '#fff', background: 'linear-gradient(100deg,#00244A 0%,#1F6FD1 100%)' },
+        etiqueta: navidad ? 'Navidad' : 'Ofertas',
+        pill: { flex: 'none', fontSize: 11, fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase',
+                background: navidad ? '#E8B33C' : '#4DA3FF', color: '#00244A', padding: '4px 9px', borderRadius: 2 },
+        titulo: navidad ? 'Regalos de Navidad para toda la casa' : 'Semana de informática y gamer',
+        sub: navidad ? 'Elegí por presupuesto y lo cerramos por WhatsApp' : 'Lo más buscado del catálogo',
+        ctaTexto: navidad ? 'Ver regalos' : 'Ver ofertas',
+        // En Navidad el aviso no lleva botón: el propio título es el enlace.
+        btnPlano: !mobile && !navidad,
+        miniPlano: mobile && !navidad,
         row: { display: 'flex', alignItems: 'center', gap: mobile ? 10 : 'clamp(10px,1.6cqw,20px)',
                padding: mobile ? '10px 8px 10px 16px' : '13px clamp(16px,3.6cqw,56px)' },
         titleBtn: { all: 'unset', cursor: 'pointer', minWidth: 0, fontSize: mobile ? 14 : 'clamp(16px,1.5cqw,19px)', fontWeight: 600,
@@ -1528,7 +1575,16 @@ class Component extends DCLogic {
         closeBtn: { flex: 'none', width: mobile ? 34 : 36, height: mobile ? 34 : 36, border: 'none', borderRadius: 2, background: 'transparent',
                     color: 'rgba(255,255,255,.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
                     transition: 'background .25s ease,color .25s ease' },
-        go: () => { this.setState({ promoSeen: true }); this.go({ page: 'catalog', sort: 'asc' }); },
+        go: () => {
+          this.setState({ promoSeen: true });
+          if (!navidad) { this.go({ page: 'catalog', sort: 'asc' }); return; }
+          // En Navidad lleva a la tira de regalos de la portada.
+          const irAhi = () => { const el = this.contentRef.current && this.contentRef.current.querySelector('#regalos-h');
+            if (!el) return;
+            const y = el.getBoundingClientRect().top + this.getScroll() - (mobile ? 130 : 100);
+            this.framed() ? this.scrollRef.current.scrollTo({ top: y, behavior: 'smooth' }) : window.scrollTo({ top: y, behavior: 'smooth' }); };
+          if ((s.route.page || 'home') === 'home') irAhi(); else { this.go({ page: 'home' }); setTimeout(irAhi, 120); }
+        },
         close: () => this.setState({ promoOff: true }),
       },
       waFabHidden: !!s.atFooter,
@@ -1632,6 +1688,106 @@ class Component extends DCLogic {
       };
     });
     const heroBox = { position: 'relative', overflow: 'hidden', background: '#00244A', ...(mobile ? { height: 'min(80vh,640px)', minHeight: 480 } : { height: 'clamp(460px,46cqw,720px)' }) };
+
+    // ───── Toque navideño ────────────────────────────────────────────────────
+    // Todo lo de abajo se apaga con la constante NAVIDAD de más arriba.
+    const ROJO = '#C8102E', ORO = '#E8B33C', VERDE = '#0F8A4A';
+
+    // Barra de arriba: en Navidad crece para que entre el pesebre, centrado.
+    const altoBarra = navidad ? (mobile ? 50 : 58) : (mobile ? 30 : 36);
+    const cabStyle = { position: 'sticky', top: -altoBarra, zIndex: 40, background: '#fff' };
+    const cabMovilStyle = { ...cabStyle, borderBottom: '1px solid rgba(0,36,74,.1)' };
+    const barraStyle = { position: 'relative', height: altoBarra, background: '#00244A', color: '#fff',
+                         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                         gap: mobile ? 6 : 24, padding: mobile ? '0 10px' : '0 clamp(16px,3.6cqw,56px)',
+                         fontSize: mobile ? 12 : 13 };
+    // El pesebre va centrado en la barra; el brillo se apoya justo en la estrella.
+    const altoP = altoBarra - 6, anchoP = Math.round(altoP * 1465 / 1024);
+    const pesebre = {
+      caja: { position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)',
+              width: anchoP, height: altoP, lineHeight: 0, pointerEvents: 'none' },
+      img: { width: '100%', height: '100%', display: 'block' },
+      brillo: { position: 'absolute', left: '50.9%', top: '16.8%', width: '34%', aspectRatio: '1',
+                transform: 'translate(-50%,-50%)', borderRadius: '50%',
+                background: 'radial-gradient(circle, rgba(255,248,214,.95) 0%, rgba(255,214,90,.6) 30%, rgba(255,200,60,0) 70%)',
+                filter: 'blur(1.5px)', mixBlendMode: 'screen', animation: 'nmBrillo 2.2s ease-in-out infinite' },
+    };
+    // Guirnalda de faroles azules, al estilo dibujado a mano: un cable que
+    // cuelga con dos bolitas por tramo. La imagen se repite en horizontal y
+    // una segunda capa con los colores cambiados se enciende y se apaga.
+    const CELESTE = '#4FC3F7', AZULON = '#5B6BE8';
+    const farol = (izq, der, tinta) => {
+      // El cable es una onda suave: las bolitas cuelgan de los dos puntos más bajos.
+      const cable = 'M0 2C5.3 2 10.7 12 16 12C21.3 12 26.7 2 32 2C37.3 2 42.7 12 48 12C53.3 12 58.7 2 64 2';
+      const bolita = (cx, color, brilloArriba) => {
+        const sol = brilloArriba
+          ? `<path d="M${cx + 8} 14l2.4-2.6M${cx + 10} 18l3.2-1M${cx + 5.4} 11.6l1-3.2" stroke="${tinta}" stroke-width="1.2" stroke-linecap="round" fill="none"/>`
+          : `<path d="M${cx - 8} 27l-2.6 2.4M${cx - 10} 23l-3.2 1M${cx - 4.6} 29.4l-1 2.4" stroke="${tinta}" stroke-width="1.2" stroke-linecap="round" fill="none"/>`;
+        return `<circle cx="${cx + 1.4}" cy="23.3" r="6.4" fill="${color}"/>`
+             + `<circle cx="${cx}" cy="21.9" r="6.4" fill="none" stroke="${tinta}" stroke-width="1.3"/>`
+             + `<rect x="${cx - 2.4}" y="11.4" width="4.8" height="4.2" rx="1" fill="${tinta}"/>` + sol;
+      };
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 32" width="64" height="32">'
+        + `<path d="${cable}" fill="none" stroke="${tinta}" stroke-width="1.5" stroke-linecap="round"/>`
+        + bolita(16, izq, false) + bolita(48, der, true)
+        + '</svg>';
+      return 'url("data:image/svg+xml,' + encodeURIComponent(svg).replace(/'/g, '%27') + '")';
+    };
+    // Las cajas casi no ocupan alto: las tiras cuelgan por fuera.
+    const ALTO = 38, ANCHO = 76;
+    const tiraPie = titila => ({
+      position: 'absolute', left: 0, right: 0, top: 0, height: ALTO, pointerEvents: 'none',
+      backgroundImage: farol(titila ? AZULON : CELESTE, titila ? CELESTE : AZULON, '#BBD4EE'),
+      backgroundRepeat: 'repeat-x', backgroundSize: ANCHO + 'px ' + ALTO + 'px',
+      ...(titila ? { animation: 'nmTitila 2.4s steps(1, end) infinite' } : {}),
+    });
+    const luces = {
+      cajaPie: { position: 'absolute', top: 0, left: 0, right: 0, height: 13, pointerEvents: 'none' },
+      tiraPie: tiraPie(false),
+      altPie: tiraPie(true),
+    };
+
+    const PRESUPUESTOS = [
+      { id: 'a', titulo: 'Hasta Gs. 1.000.000', pie: 'Para el amigo invisible', min: 0, max: 1e6 },
+      { id: 'b', titulo: 'Gs. 1 a 3 millones', pie: 'El regalo lindo de la casa', min: 1e6, max: 3e6 },
+      { id: 'c', titulo: 'Gs. 3 a 6 millones', pie: 'Para sorprender en serio', min: 3e6, max: 6e6 },
+      { id: 'd', titulo: 'Más de Gs. 6.000.000', pie: 'El regalo del año', min: 6e6, max: Infinity },
+    ];
+    if (navidad && !this._cuentaRegalos) {
+      const act = D.getProducts().filter(p => p.active !== false);
+      this._cuentaRegalos = {};
+      PRESUPUESTOS.forEach(g => { this._cuentaRegalos[g.id] = act.filter(p => p.price >= g.min && p.price < g.max).length; });
+    }
+    const cuentas = this._cuentaRegalos || {};
+    const regalos = {
+      seccion: { padding: 'clamp(40px,5cqw,72px) clamp(16px,3.6cqw,56px) clamp(8px,1cqw,16px)' },
+      cabecera: { display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap',
+                  marginBottom: 'clamp(20px,2.2cqw,32px)' },
+      kicker: { display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 12, letterSpacing: '.14em',
+                textTransform: 'uppercase', color: ROJO, fontWeight: 600 },
+      h2: { fontSize: 'clamp(26px,2.6cqw,38px)', fontWeight: 700, letterSpacing: '-.015em', lineHeight: 1.1, margin: '10px 0 0' },
+      bajada: { margin: 0, fontSize: 15, fontWeight: 300, color: 'rgba(0,36,74,.7)', maxWidth: '38ch' },
+      grilla: { display: 'grid', gridTemplateColumns: mobile ? 'repeat(auto-fit,minmax(min(100%,160px),1fr))' : 'repeat(4,minmax(0,1fr))', gap: 'clamp(12px,1.4cqw,20px)' },
+      cajas: PRESUPUESTOS.map((g, i) => ({
+        titulo: g.titulo, pie: g.pie,
+        cuenta: (cuentas[g.id] || 0) + ' productos',
+        go: () => this.irAlRegalo(g.id),
+        style: { all: 'unset', cursor: 'pointer', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 10,
+                 padding: 'clamp(18px,2cqw,26px)', background: i % 2 ? '#FFF8F0' : '#FDF2F3',
+                 border: '1px solid ' + (i % 2 ? 'rgba(232,179,60,.45)' : 'rgba(200,16,46,.22)'), borderRadius: 4,
+                 transition: 'transform .25s ease, box-shadow .25s ease, border-color .25s ease' },
+        iconBox: { width: 40, height: 40, borderRadius: '50%', flex: 'none', display: 'flex', alignItems: 'center',
+                   justifyContent: 'center', background: i % 2 ? ORO : ROJO, color: '#fff' },
+        tituloStyle: { fontSize: 17, fontWeight: 700, letterSpacing: '-.01em', lineHeight: 1.25 },
+        pieStyle: { fontSize: 14, fontWeight: 300, color: 'rgba(0,36,74,.72)' },
+        cuentaStyle: { marginTop: 4, fontSize: 12, letterSpacing: '.1em', textTransform: 'uppercase', color: i % 2 ? '#8A6400' : ROJO, fontWeight: 600 },
+      })),
+    };
+    // El gorro se apoya sobre la N de "Neura" (la imagen ya viene espejada).
+    const gorro = { position: 'absolute', left: '-2%', top: '30%', width: '16%', height: 'auto',
+                    display: 'block', transform: 'rotate(35deg)', transformOrigin: 'center',
+                    pointerEvents: 'none', userSelect: 'none' };
+    const saludo = navidad ? 'Felices fiestas de parte de todo el equipo.' : '';
     const heroTabsBox = mobile ? { position: 'absolute', left: 16, right: 16, bottom: 20, zIndex: 2, display: 'flex', gap: 10 } : { position: 'absolute', left: 'clamp(16px,3.6cqw,56px)', right: 'clamp(16px,3.6cqw,56px)', bottom: 28, zIndex: 2, display: 'flex', gap: 20, maxWidth: 640 };
 
     // cart
@@ -1782,6 +1938,7 @@ class Component extends DCLogic {
             bar: React.createElement('span', { key: 'nl' + pg + '-' + (s.nlCycle || 0) + '-' + i, style: { display: 'block', height: '100%', background: '#1F6FD1', transformOrigin: 'left', transform: i === pg ? undefined : 'scaleX(0)', animation: i === pg ? 'nmHeroBar 6s linear forwards' : 'none', animationPlayState: s.nlHover ? 'paused' : 'running', ...(s.nlHover ? { animation: 'none', transform: 'scaleX(0)' } : {}) } }) })),
         };
       })(),
+      navidad, luces, regalos, saludo, gorro, cabStyle, cabMovilStyle, barraStyle, pesebre,
       gridProd, scenes, heroBox, heroTabsBox,
       editGrid: { display: 'grid', gridTemplateColumns: mobile ? '1fr' : 'minmax(0,5fr) minmax(0,7fr)', minHeight: mobile ? 0 : 'clamp(360px,32cqw,480px)' },
       editPhoto: { position: 'relative', minHeight: mobile ? 260 : 0, order: mobile ? -1 : 0, background: '#F1F5FB' },
