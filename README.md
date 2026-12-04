@@ -74,10 +74,13 @@ El stock es el que publica Fastrax, en dos niveles: últimas unidades o disponib
 
 ## Cuentas y pedidos (Supabase)
 
-La tienda se conecta al Supabase propio de Neura (`api.neura.com.py`). El esquema está en
-[`sql/01_cuentas_y_pedidos.sql`](sql/01_cuentas_y_pedidos.sql): tres tablas en `public` con prefijo
-`nm_` (perfiles, pedidos e ítems), un disparador que arma el perfil al registrarse y políticas RLS
-que dejan a cada cliente ver y escribir solo lo suyo.
+La tienda se conecta al Supabase propio de Neura (`api.neura.com.py`). Las tablas viven en su propio esquema, `neura_market`: `nm_perfiles`, `nm_pedidos`,
+`nm_pedido_items` y `nm_admins`, con un disparador que arma el perfil al registrarse y políticas
+RLS que dejan a cada cliente ver y escribir solo lo suyo. El SQL está en `sql/`, en orden.
+
+Ese esquema está en la lista que publica PostgREST, que **se configura en la base**, no en el
+`.env`: `alter role authenticator set pgrst.db_schemas = '…'` y después
+`notify pgrst, 'reload config'`. No hace falta reiniciar nada.
 
 El acceso es con **número de WhatsApp y contraseña**, sin código por SMS: el servidor tiene
 `phone_autoconfirm` activado, así que la cuenta queda lista al registrarse.

@@ -36,6 +36,7 @@
     try {
       const sdk = await cargarSdk();
       estado.cliente = sdk.createClient(URL_SUPABASE, CLAVE_ANON, {
+        db: { schema: 'neura_market' },
         auth: { persistSession: true, autoRefreshToken: true, storageKey: 'nm.auth' },
       });
       const { data } = await estado.cliente.auth.getSession();
