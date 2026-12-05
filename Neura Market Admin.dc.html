@@ -39,7 +39,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <h1 style="margin:0;font-size:34px;font-weight:800;letter-spacing:-.01em">Panel administrativo</h1>
       <p style="margin:0;font-size:16px;line-height:1.55;font-weight:300">Entrá con tu número de WhatsApp y tu contraseña. Solo las cuentas habilitadas ven los pedidos.</p>
       <form onSubmit="{{ ac.enviar }}" style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:360px">
-        <label style="display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:500">WhatsApp<input value="{{ ac.wa }}" onChange="{{ ac.onWa }}" inputMode="tel" placeholder="0981 123 456" style="height:48px;padding:0 14px;border:none;border-radius:2px;font-size:15px;color:#00244A"></label>
+        <label style="display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:500">Correo<input value="{{ ac.correo }}" onChange="{{ ac.onCorreo }}" type="email" name="email" inputMode="email" autoComplete="username" placeholder="vos@correo.com" style="height:48px;padding:0 14px;border:none;border-radius:2px;font-size:15px;color:#00244A"></label>
         <label style="display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:500">Contraseña<input value="{{ ac.clave }}" onChange="{{ ac.onClave }}" type="password" style="height:48px;padding:0 14px;border:none;border-radius:2px;font-size:15px;color:#00244A"></label>
         <sc-if value="{{ ac.hayMsg }}"><p role="alert" style="margin:0;font-size:14px;color:#FFB4AB">{{ ac.msg }}</p></sc-if>
         <button type="submit" style="height:52px;padding:0 26px;background:#fff;color:#00244A;border:none;border-radius:2px;font-size:15px;font-weight:600;cursor:pointer" style-hover="background:#4DA3FF">{{ ac.accion }}</button>
@@ -288,7 +288,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
   state = { authed: false, mod: 'dashboard', w: 1200, pq: '', pcat: '', ed: null, edErr: '', orders: [], cats: null, drafts: {}, newCat: '', cfg: null, feat: null, savedMsg: '', toast: '', tick: 0,
-    ac: { wa: '', clave: '', msg: '', cargando: false }, admin: false, remotos: null };
+    ac: { correo: '', clave: '', msg: '', cargando: false }, admin: false, remotos: null };
   rootRef = React.createRef();
   componentDidMount() {
     let authed = false; try { authed = sessionStorage.getItem('nm.admin.demo') === '1'; } catch (e) {}
@@ -386,16 +386,16 @@ class Component extends DCLogic {
         const a = s.ac;
         const set = patch => this.setState(st => ({ ac: { ...st.ac, ...patch } }));
         return {
-          wa: a.wa, clave: a.clave, msg: a.msg, hayMsg: !!a.msg,
+          correo: a.correo, clave: a.clave, msg: a.msg, hayMsg: !!a.msg,
           accion: a.cargando ? 'Un momento…' : 'Entrar',
-          onWa: e => set({ wa: e.target.value }), onClave: e => set({ clave: e.target.value }),
+          onCorreo: e => set({ correo: e.target.value }), onClave: e => set({ clave: e.target.value }),
           enviar: async e => {
             e.preventDefault();
             const C = window.NEURA_CUENTA;
             if (!C) return set({ msg: 'No hay conexión con el servicio de cuentas.' });
             set({ cargando: true, msg: '' });
             try {
-              await C.entrar({ wa: a.wa, clave: a.clave });
+              await C.entrar({ correo: a.correo, clave: a.clave });
               const ok = await C.soyAdmin();
               if (!ok) { await C.salir(); return set({ cargando: false, msg: 'Esa cuenta no está habilitada para el panel.' }); }
               set({ cargando: false, clave: '', msg: '' });

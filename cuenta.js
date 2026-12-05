@@ -75,23 +75,27 @@
     return estado.pedidos;
   }
 
-  async function registrar({ wa, clave, nombre, apellido }) {
+  const correoOk = c => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(c || '').trim());
+
+  async function registrar({ correo, clave, nombre, apellido }) {
     if (!estado.cliente) throw new Error('La cuenta no está disponible en este momento.');
-    const phone = aE164(wa);
-    if (phone.length < 12) throw new Error('Revisá el número de WhatsApp.');
+    const email = String(correo || '').trim().toLowerCase();
+    if (!correoOk(email)) throw new Error('Revisá el correo.');
     if (!clave || clave.length < 6) throw new Error('La contraseña necesita al menos 6 caracteres.');
     const { error } = await estado.cliente.auth.signUp({
-      phone, password: clave,
-      options: { data: { nombre: nombre || '', apellido: apellido || '', wa: phone } },
+      email, password: clave,
+      options: { data: { nombre: nombre || '', apellido: apellido || '' } },
     });
     if (error) throw new Error(traducir(error.message));
-    // el registro deja la sesión abierta porque el servidor tiene phone_autoconfirm
+    // el registro deja la sesión abierta porque el servidor tiene mailer_autoconfirm
     return true;
   }
 
-  async function entrar({ wa, clave }) {
+  async function entrar({ correo, clave }) {
     if (!estado.cliente) throw new Error('La cuenta no está disponible en este momento.');
-    const { error } = await estado.cliente.auth.signInWithPassword({ phone: aE164(wa), password: clave });
+    const email = String(correo || '').trim().toLowerCase();
+    if (!correoOk(email)) throw new Error('Revisá el correo.');
+    const { error } = await estado.cliente.auth.signInWithPassword({ email, password: clave });
     if (error) throw new Error(traducir(error.message));
     return true;
   }
@@ -107,6 +111,7 @@
     const fila = {
       id: estado.sesion.id,
       nombre: p.nombre || null, apellido: p.apellido || null, wa: p.wa || null,
+      correo: p.correo || (estado.sesion && estado.sesion.email) || null,
       ciudad: p.ciudad || null, zona: p.zona || null, dir: p.dir || null,
       actualizado: new Date().toISOString(),
     };
@@ -188,10 +193,10 @@
 
   function traducir(msg) {
     const m = String(msg || '').toLowerCase();
-    if (m.includes('invalid login')) return 'El número o la contraseña no coinciden.';
-    if (m.includes('already registered') || m.includes('already been registered')) return 'Ese número ya tiene cuenta. Probá iniciar sesión.';
+    if (m.includes('invalid login')) return 'El correo o la contraseña no coinciden.';
+    if (m.includes('already registered') || m.includes('already been registered') || m.includes('user already')) return 'Ese correo ya tiene cuenta. Probá iniciar sesión.';
     if (m.includes('password')) return 'La contraseña necesita al menos 6 caracteres.';
-    if (m.includes('phone')) return 'Revisá el número de WhatsApp.';
+    if (m.includes('email')) return 'Revisá el correo.';
     return 'No pudimos completar la operación. Probá de nuevo en un momento.';
   }
 
