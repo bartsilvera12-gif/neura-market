@@ -115,6 +115,13 @@
   // Trailing-dot FQDNs (images.unsplash.com.) are the same host to the
   // browser but would miss the regex — strip one dot so the check fails
   // CLOSED (unrecognized-but-real Unsplash srcs must error, not render).
+  // Productos publicados desde el ERP traen URLs reales (window.NEURA_FOTOS, armado en data.js);
+  // los del catálogo local siguen usando fotos/prod-<id>-<n>.jpg.
+  const resolverFotoCatalogo = (src) => {
+    const m = /^fotos\/prod-(.+)-(\d+)\.jpg$/.exec(src);
+    const fotos = m && window.NEURA_FOTOS && window.NEURA_FOTOS[m[1]];
+    return (fotos && fotos[Number(m[2]) - 1]) || src;
+  };
   const isUnsplashHost = (u) => {
     try {
       return /(^|\.)unsplash\.com$/.test(
@@ -1095,7 +1102,7 @@
       // (Claude wrote it into the HTML) so it passes through unchanged.
       let stored = this.id ? getSlot(this.id) : this._local;
       if (stored && stored.u && !/^data:image\//i.test(stored.u)) stored = null;
-      const srcAttr = this.getAttribute('src') || '';
+      const srcAttr = resolverFotoCatalogo(this.getAttribute('src') || '');
       this._userUrl = (stored && stored.u) || null;
       const url = this._userUrl || srcAttr;
       // Don't clobber an in-flight reframe with a store-triggered re-render.

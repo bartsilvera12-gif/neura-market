@@ -1096,5 +1096,47 @@
         count: prods.filter(p => p.brand === name && p.active !== false).length };
     }).sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
   };
-  window.NEURA_DATA = { categories, attrDefs, products, featured, config, fmt, ls, getProducts, getBrands, slug };
+  // Productos publicados desde el ERP (Inventario → "Publicar en web") se suman arriba del
+  // catálogo local. Si Supabase tarda o falla, el sitio arranca igual con el catálogo local.
+  const URL_SUPABASE = 'https://api.neura.com.py';
+  const CLAVE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzc0MTAxNDYxLCJleHAiOjE5MzE3ODE0NjF9.7_wAph8IolPMXtgfpezSwS5XR62IdD__qhqCywLDp3Q';
+  const ESPERA_MAX_MS = 3000;
+  // image-slot.js resuelve fotos/prod-<id>-<n>.jpg contra este mapa (URLs reales del ERP).
+  window.NEURA_FOTOS = window.NEURA_FOTOS || {};
+
+  async function cargarPublicados() {
+    const res = await fetch(URL_SUPABASE + '/rest/v1/nm_catalogo?select=*&order=added.desc', {
+      headers: { apikey: CLAVE_ANON, Authorization: 'Bearer ' + CLAVE_ANON, 'Accept-Profile': 'neura_market' },
+    });
+    if (!res.ok) throw new Error('nm_catalogo HTTP ' + res.status);
+    const filas = await res.json();
+    const nuevos = [];
+    const destacados = [];
+    for (const r of Array.isArray(filas) ? filas : []) {
+      const id = String(r.id);
+      const galeria = (Array.isArray(r.galeria) ? r.galeria : []).slice().sort((a, b) => (a.orden || 0) - (b.orden || 0));
+      const fotos = [r.portada].concat(galeria.map(g => g && g.url)).filter(Boolean);
+      if (fotos.length) window.NEURA_FOTOS[id] = fotos;
+      nuevos.push({
+        id, sku: r.sku || '', brand: r.brand || '', name: r.name || '', cat: r.cat || '', sub: r.sub || '',
+        price: Number(r.price) || 0, stock: Number(r.stock) || 0, shape: 'square',
+        added: r.added ? String(r.added).slice(0, 10) : null, photos: Math.max(fotos.length, 1),
+        attrs: {}, dims: null, active: r.active !== false, foto: fotos.length > 0,
+        descripcion: r.descripcion || '', slug: r.slug || null,
+      });
+      if (r.destacado) destacados.push(id);
+    }
+    const yaEstan = new Set(products.map(p => p.id));
+    products.unshift(...nuevos.filter(p => !yaEstan.has(p.id)));
+    if (!featOv) featured.unshift(...destacados.filter(id => !featured.includes(id)));
+  }
+
+  let publicado = false;
+  const publicar = () => {
+    if (publicado) return;
+    publicado = true;
+    window.NEURA_DATA = { categories, attrDefs, products, featured, config, fmt, ls, getProducts, getBrands, slug };
+  };
+  cargarPublicados().catch(e => console.warn('[neura-market] catálogo del ERP no disponible:', e)).then(publicar);
+  setTimeout(publicar, ESPERA_MAX_MS);
 })();
