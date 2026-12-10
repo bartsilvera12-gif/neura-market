@@ -111,6 +111,23 @@
     publicado = true;
     window.NEURA_DATA = { categories, attrDefs, products, featured, config, fmt, ls, getProducts, getBrands, slug };
   };
-  cargarPublicados().catch(e => console.warn('[neura-market] catálogo del ERP no disponible:', e)).then(publicar);
+  // Categorías de Inventario → Categorías web (ERP). Si fallan, quedan las de arriba.
+  async function cargarCategorias() {
+    const res = await fetch(URL_SUPABASE + '/rest/v1/nm_categorias?select=*&order=orden.asc,name.asc', {
+      headers: { apikey: CLAVE_ANON, Authorization: 'Bearer ' + CLAVE_ANON, 'Accept-Profile': 'neura_market' },
+    });
+    if (!res.ok) throw new Error('nm_categorias HTTP ' + res.status);
+    const filas = await res.json();
+    if (!Array.isArray(filas) || !filas.length) return;
+    categories.splice(0, categories.length, ...filas.map(r => ({
+      id: String(r.id), name: r.name || '', scene: r.name || '', photo: r.photo || null, pos: r.pos || '50% 50%',
+      home: r.home === true, subs: (Array.isArray(r.subs) ? r.subs : []).map(x => [String(x[0]), String(x[1])]),
+    })));
+  }
+
+  Promise.all([
+    cargarPublicados().catch(e => console.warn('[neura-market] catálogo del ERP no disponible:', e)),
+    cargarCategorias().catch(e => console.warn('[neura-market] categorías del ERP no disponibles:', e)),
+  ]).then(publicar);
   setTimeout(publicar, ESPERA_MAX_MS);
 })();
