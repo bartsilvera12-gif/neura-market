@@ -70,11 +70,19 @@
   window.NEURA_FOTOS = window.NEURA_FOTOS || {};
 
   async function cargarPublicados() {
-    const res = await fetch(URL_SUPABASE + '/rest/v1/nm_catalogo?select=*&order=added.desc', {
-      headers: { apikey: CLAVE_ANON, Authorization: 'Bearer ' + CLAVE_ANON, 'Accept-Profile': 'neura_market' },
-    });
-    if (!res.ok) throw new Error('nm_catalogo HTTP ' + res.status);
-    const filas = await res.json();
+    // La API devuelve hasta 1000 filas por consulta: se pide en páginas (orden estable por id).
+    const POR_PAGINA = 1000;
+    const filas = [];
+    for (let desde = 0; desde < 20000; desde += POR_PAGINA) {
+      const res = await fetch(URL_SUPABASE + '/rest/v1/nm_catalogo?select=*&order=added.desc,id.asc&offset=' + desde + '&limit=' + POR_PAGINA, {
+        headers: { apikey: CLAVE_ANON, Authorization: 'Bearer ' + CLAVE_ANON, 'Accept-Profile': 'neura_market' },
+      });
+      if (!res.ok) throw new Error('nm_catalogo HTTP ' + res.status);
+      const pagina = await res.json();
+      if (!Array.isArray(pagina)) break;
+      filas.push(...pagina);
+      if (pagina.length < POR_PAGINA) break;
+    }
     const nuevos = [];
     const destacados = [];
     for (const r of Array.isArray(filas) ? filas : []) {
