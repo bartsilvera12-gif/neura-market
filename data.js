@@ -88,6 +88,7 @@
         added: r.added ? String(r.added).slice(0, 10) : null, photos: Math.max(fotos.length, 1),
         attrs: {}, dims: null, active: r.active !== false, foto: fotos.length > 0,
         descripcion: r.descripcion || '', slug: r.slug || null,
+        deliveryRapido: r.delivery_rapido === true,
       });
       if (r.destacado) destacados.push(id);
     }

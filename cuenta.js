@@ -116,27 +116,40 @@
     return true;
   }
 
-  // Guarda el pedido en la base. Si no hay sesión devuelve false y la tienda
-  // sigue como siempre (WhatsApp + copia en el navegador).
+  // Registra el pedido con la función crear_pedido (con o sin cuenta). El servidor
+  // recalcula precios y costo de envío, aplica el anti-spam y lo deja en la bandeja de
+  // pedidos del sistema. Devuelve { codigo, numero, total, costo_envio, fecha_entrega }.
+  // Los rechazos del servidor (producto no disponible, datos faltantes, demasiados
+  // pedidos) vuelven con err.validacion = true para mostrarlos en el checkout.
   async function guardarPedido(ped) {
-    if (!estado.cliente || !estado.sesion) return false;
-    const { data, error } = await estado.cliente.from('nm_pedidos').insert({
-      codigo: ped.id, usuario: estado.sesion.id, estado: ped.status || 'Pendiente de confirmación',
-      total: Math.round(ped.total || 0), modo: ped.modo || null, ciudad: ped.ciudad || null,
-      zona: ped.zona || null, dir: ped.dir || null, obs: ped.obs || null, pago: ped.pago || null,
-      cliente: ped.customer || {},
-    }).select('id').single();
-    if (error) throw new Error(error.message);
-    const items = (ped.items || []).map(i => ({
-      pedido: data.id, producto: String(i.id), nombre: i.name, marca: i.brand || null,
-      variante: i.variant || null, precio: Math.round(i.price || 0), cantidad: i.qty || 1,
-    }));
-    if (items.length) {
-      const r = await estado.cliente.from('nm_pedido_items').insert(items);
-      if (r.error) throw new Error(r.error.message);
+    const c = ped.customer || {};
+    const p = {
+      codigo: ped.id || ped.code || null,
+      nombre: c.nombre || '', apellido: c.apellido || '', telefono: c.wa || '', email: c.email || null,
+      modo: ped.modo || 'retiro', direccion: ped.dir || null, ciudad: ped.ciudad || null, zona: ped.zona || null,
+      zona_id: ped.zonaId || null, referencia: ped.referencia || null, observaciones: ped.obs || null, pago: ped.pago || null,
+      items: (ped.items || []).map(i => ({ id: String(i.id), cantidad: i.qty || 1, variante: i.variant || null })),
+    };
+    let data, error;
+    if (estado.cliente) {
+      ({ data, error } = await estado.cliente.rpc('crear_pedido', { p }));
+    } else {
+      // El SDK todavía no cargó (o falló): REST directo como invitado.
+      const r = await fetch(URL_SUPABASE + '/rest/v1/rpc/crear_pedido', {
+        method: 'POST',
+        headers: { apikey: CLAVE_ANON, Authorization: 'Bearer ' + CLAVE_ANON, 'Content-Type': 'application/json', 'Content-Profile': 'neura_market' },
+        body: JSON.stringify({ p }),
+      });
+      const j = await r.json().catch(() => null);
+      if (r.ok) data = j; else error = j || { message: 'Error ' + r.status };
     }
-    traerPedidos();
-    return true;
+    if (error) {
+      const e = new Error(error.message || 'No se pudo registrar el pedido.');
+      e.validacion = error.code === 'P0001';
+      throw e;
+    }
+    if (estado.sesion) traerPedidos();
+    return data;
   }
 
   // ---- panel administrativo ----

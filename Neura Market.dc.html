@@ -1309,8 +1309,9 @@ class Component extends DCLogic {
     };
   }
 
-  submitOrder = e => {
+  submitOrder = async e => {
     e.preventDefault();
+    if (this._enviandoPedido) return;
     const D = window.NEURA_DATA; const co = this.state.co; const err = {};
     if (!co.nombre.trim()) err.nombre = 'Ingresá tu nombre.';
     if (!co.apellido.trim()) err.apellido = 'Ingresá tu apellido.';
@@ -1325,15 +1326,31 @@ class Component extends DCLogic {
     const code = 'NM-' + now.toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
     const order = { code, date: now.toISOString(), items: items.map(({ ok, ...i }) => i), total: items.reduce((a, i) => a + i.price * i.qty, 0),
       customer: { nombre: co.nombre.trim(), apellido: co.apellido.trim(), wa: '+595 ' + co.wa.trim() }, modo: co.modo, dir: co.dir, ciudad: co.ciudad, zona: co.zona, obs: co.obs, pago: co.pago, status: 'Pendiente de confirmación' };
+    // El pedido se registra en la base (con o sin cuenta): precios, envío y fecha los calcula el servidor.
+    // Si el servidor rechaza algo (producto no disponible, demasiados pedidos) se muestra acá;
+    // si no hay conexión, queda en el navegador y se confirma por WhatsApp desde la pantalla siguiente.
+    let registrado = false;
+    if (window.NEURA_CUENTA && window.NEURA_CUENTA.guardarPedido) {
+      this._enviandoPedido = true;
+      try {
+        const r = await window.NEURA_CUENTA.guardarPedido({ ...order, id: order.code });
+        if (r && r.codigo) {
+          order.code = r.codigo; order.total = Number(r.total) || order.total;
+          order.envio = Number(r.costo_envio) || 0; order.fechaEntrega = r.fecha_entrega || null; order.numero = r.numero;
+          order.status = 'Recibido'; registrado = true;
+        }
+      } catch (er) {
+        if (er && er.validacion) { this._enviandoPedido = false; return this.setState({ coErr: { _: er.message } }); }
+      }
+      this._enviandoPedido = false;
+    }
+    order.registrado = registrado;
     const orders = [order, ...this.state.orders];
     D.ls.set('orders', orders);
     const saved = D.ls.get('orders', []);
-    if (!saved.length || saved[0].code !== code) return this.setState({ coErr: { _: 'No pudimos guardar el pedido. Intentá de nuevo.' } });
+    if (!saved.length || saved[0].code !== order.code) return this.setState({ coErr: { _: 'No pudimos guardar el pedido. Intentá de nuevo.' } });
     D.ls.set('lastOrder', order); D.ls.set('cart', []);
-    if (window.NEURA_CUENTA && window.NEURA_CUENTA.estado.sesion) {
-      window.NEURA_CUENTA.guardarPedido({ ...order, id: order.code })
-        .catch(() => this.toast({ title: 'Pedido registrado', text: 'Quedó guardado en este navegador; no pudimos sumarlo a tu cuenta.' }));
-    }
+    if (!registrado) this.toast({ title: 'Falta confirmar tu pedido', text: 'No pudimos registrarlo en línea. Envialo por WhatsApp desde esta pantalla para confirmarlo.' });
     this.setState({ orders, lastOrder: order, cart: [], coErr: {} }, () => this.go({ page: 'confirm' }));
   };
   payLabel(D, id) { if (id === 'coordinar') return 'A coordinar al confirmar'; const p = D.config.payments.find(x => x.id === id); return p ? p.label : id; }
@@ -1434,6 +1451,8 @@ class Component extends DCLogic {
         style: { display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', borderRadius: 2, background: on ? '#EAF1FB' : '#fff', border: on ? '2px solid #1F6FD1' : '1.5px solid rgba(0,36,74,.16)', color: '#00244A', opacity: p.enabled ? 1 : 0.55, cursor: p.enabled ? 'pointer' : 'not-allowed', width: '100%' },
         ind: { width: 20, height: 20, flex: 'none', borderRadius: '50%', border: '1.5px solid ' + (on ? '#1F6FD1' : 'rgba(0,36,74,.35)'), background: on ? '#1F6FD1' : '#fff', boxShadow: on ? 'inset 0 0 0 4px #fff' : 'none' } };
     });
+    // Pendiente: costo por zona y aviso de entrega en el día (antes de la hora de corte) leyendo
+    // neura_market.nm_delivery_zonas y nm_delivery_config. Hoy el servidor ya calcula el envío al registrar.
     v.shipText = co.modo === 'retiro' ? 'Retiro · sin costo de envío' : 'A coordinar según zona';
     v.submitOrder = this.submitOrder;
     v.ckGrid = { display: 'grid', gridTemplateColumns: mobile ? '1fr' : 'minmax(0,7fr) minmax(0,5fr)', gap: mobile ? 40 : 'clamp(32px,5cqw,96px)', alignItems: 'start' };
