@@ -578,7 +578,7 @@ article button{overflow-wrap:anywhere!important;word-break:break-word}
       <fieldset style="border:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px">
         <legend style="font-size:20px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:12px;padding:0;white-space:nowrap"><span style="width:30px;height:30px;border-radius:50%;background:#00244A;color:#fff;font-size:14px;display:inline-flex;align-items:center;justify-content:center">2</span>Entrega</legend>
         <div role="radiogroup" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <button type="button" onClick="{{ setEnvio }}" role="radio" aria-checked="{{ modoEnvio }}" style="{{ segEnvio }}"><strong style="font-weight:600;font-size:16px">Envío a domicilio</strong><span style="font-size:13px;color:rgba(0,36,74,.7)">Costo y plazo a coordinar</span></button>
+          <button type="button" onClick="{{ setEnvio }}" role="radio" aria-checked="{{ modoEnvio }}" style="{{ segEnvio }}"><strong style="font-weight:600;font-size:16px">Envío a domicilio</strong><span style="font-size:13px;color:rgba(0,36,74,.7)">Costo de envío: se consulta con el vendedor</span></button>
           <button type="button" onClick="{{ setRetiro }}" role="radio" aria-checked="{{ modoRetiro }}" style="{{ segRetiro }}"><strong style="font-weight:600;font-size:16px">Retiro</strong><span style="font-size:13px;color:rgba(0,36,74,.7)">Punto de retiro a configurar</span></button>
         </div>
         <sc-if value="{{ modoEnvio }}">
@@ -855,7 +855,7 @@ article button{overflow-wrap:anywhere!important;word-break:break-word}
   <sc-if value="{{ hasCart }}">
     <div style="padding:20px 24px 24px;border-top:1px solid rgba(0,36,74,.12);display:flex;flex-direction:column;gap:12px;color:#00244A">
       <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:16px">Subtotal</span><span style="font-size:24px;font-weight:800;white-space:nowrap">{{ subtotalText }}</span></div>
-      <span style="font-size:13px;color:rgba(0,36,74,.7)">Envío y pago se coordinan al confirmar el pedido.</span>
+      <span style="font-size:13px;color:rgba(0,36,74,.7)">El costo de envío se consulta con el vendedor.</span>
       <button onClick="{{ goCheckout }}" disabled="{{ cartBlocked }}" style="height:56px;background:#1F6FD1;color:#fff;border:none;border-radius:2px;font-size:16px;font-weight:600;cursor:pointer" style-hover="background:#00244A">Finalizar compra</button>
       <button onClick="{{ closeCart }}" style="all:unset;cursor:pointer;text-align:center;font-size:15px;color:#1F6FD1;padding:6px">Seguir comprando</button>
     </div>
@@ -1417,7 +1417,7 @@ class Component extends DCLogic {
           whatsapp: () => D.config.whatsapp ? window.open('https://wa.me/' + D.config.whatsapp + '?text=' + encodeURIComponent('Hola Neura Market, quiero consultar por ' + p.name + ' (' + p.sku + ').'), '_blank') : this.toast({ title: 'Consulta por WhatsApp', text: 'Demo: el número comercial todavía no está configurado en el panel.' }),
           desc: p.name + '. Código ' + p.sku + '. Las especificaciones completas del fabricante se cargan junto con la ficha del producto.',
           specs, hasWarranty: !!p.warranty,
-          delivery: D.config.delivery || 'Envío a domicilio o retiro: costo, zonas y plazos se informan al confirmar el pedido. (A configurar en el panel.)',
+          delivery: D.config.delivery || 'Envío a domicilio o retiro. El costo de envío se consulta con el vendedor.',
           crumbs, related, hasRelated: related.length > 0,
           hasBack: !!this.catPos, back: () => this.catPos && this.go(this.catPos.route),
           isFav, favFill: isFav ? 'currentColor' : 'none', favLabel: isFav ? 'Quitar de favoritos' : 'Agregar a favoritos', toggleFav: () => this.toggleFav(p.id),
@@ -1454,7 +1454,7 @@ class Component extends DCLogic {
     });
     // Pendiente: costo por zona y aviso de entrega en el día (antes de la hora de corte) leyendo
     // neura_market.nm_delivery_zonas y nm_delivery_config. Hoy el servidor ya calcula el envío al registrar.
-    v.shipText = co.modo === 'retiro' ? 'Retiro · sin costo de envío' : 'A coordinar según zona';
+    v.shipText = co.modo === 'retiro' ? 'Retiro · sin costo de envío' : 'Se consulta con el vendedor';
     v.submitOrder = this.submitOrder;
     v.ckGrid = { display: 'grid', gridTemplateColumns: mobile ? '1fr' : 'minmax(0,7fr) minmax(0,5fr)', gap: mobile ? 40 : 'clamp(32px,5cqw,96px)', alignItems: 'start' };
     v.ckSummary = { background: '#F1F5FB', padding: mobile ? 20 : 28, ...(mobile ? {} : { position: 'sticky', top: 162 }) };
@@ -1548,7 +1548,7 @@ class Component extends DCLogic {
       ['¿Cómo hago un pedido?', 'Agregá productos al carrito, completá tus datos en el checkout y confirmá. Recibís un número de pedido y podés enviarlo por WhatsApp para coordinar.'],
       ['¿El pedido queda confirmado al finalizar?', 'No. El pedido queda sujeto a confirmación de stock, entrega y pago. Te contactamos para confirmarlo antes de procesarlo.'],
       ['¿Qué medios de pago aceptan?', 'Los medios habilitados se muestran en el checkout. Mientras no estén configurados, el pago se coordina al confirmar el pedido.'],
-      ['¿Hacen envíos a domicilio?', 'Las zonas, costos y plazos de entrega se informan al confirmar el pedido según tu dirección.'],
+      ['¿Hacen envíos a domicilio?', 'Sí. El costo de envío se consulta con el vendedor, según tu dirección.'],
       ['¿Puedo retirar mi compra?', 'Sí, podés elegir retiro en el checkout. La dirección y el horario se informan al confirmar.'],
       ['¿Los productos tienen garantía?', 'La información de garantía se muestra en cada ficha cuando está disponible para el modelo.'],
     ];
@@ -1562,7 +1562,7 @@ class Component extends DCLogic {
       compra: [
         ['Pedidos', 'Todo pedido realizado en la web queda sujeto a confirmación de disponibilidad, precio, entrega y pago por parte de Neura Market.'],
         ['Precios', 'Los precios se expresan en guaraníes. Pueden modificarse sin previo aviso hasta la confirmación del pedido.'],
-        ['Entrega y retiro', 'Las condiciones, zonas, costos y plazos de entrega se informan al confirmar cada pedido.'],
+        ['Entrega y retiro', 'El costo de envío se consulta con el vendedor; las zonas y plazos se informan al confirmar cada pedido.'],
         ['Cambios y devoluciones', 'Completar con la política vigente del comercio y la normativa de defensa del consumidor aplicable.'],
       ],
       privacidad: [
